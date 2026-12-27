@@ -1,0 +1,253 @@
+/* ==========================================================================
+   On paper: dark ink on white, nothing held back for motion, no chrome
+   ========================================================================== */
+
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  :root,
+  [data-tone] {
+    --bg: #fff;
+    --fg: #000;
+    --fg-2: #222;
+    --fg-3: #444;
+    --line: #bbb;
+    --line-2: #777;
+    --accent-ink: var(--orange-deep);
+    --section: 2.25rem;
+    --m: 0rem;
+    background: none !important;
+    color: var(--fg);
+  }
+
+  html {
+    font-size: 11px;
+  }
+
+  body {
+    min-height: 0;
+  }
+
+  .nav,
+  .menu,
+  .skip-link,
+  .cta,
+  .band,
+  .print-button,
+  .media__control,
+  .media video,
+  .tiles,
+  .close__picture,
+  .fit__picture,
+  .fit__note,
+  .tenere .film,
+  .form,
+  .btn,
+  .product__actions,
+  .hero__picture,
+  .hero__shade,
+  .hero__sky,
+  .opening__air,
+  .live,
+  .live-note,
+  .anchor__handle,
+  .tenere__air,
+  .tenere__shade,
+  .tenere__marks,
+  .tenere__grip,
+  .name canvas,
+  .footer__brand,
+  .footer__col:not(address),
+  .footer__col :is(.label, a[href^="/"]) {
+    display: none !important;
+  }
+
+  .hero,
+  .close,
+  .lost,
+  .answer {
+    min-height: 0;
+  }
+
+  .close__copy {
+    padding-bottom: 0;
+  }
+
+  .fit__copy {
+    max-width: none;
+    padding-block: 0 var(--section);
+  }
+
+  .product--page,
+  .page-head,
+  .hero__copy,
+  .engage {
+    padding-top: 0;
+  }
+
+  /* Nothing waits to be scrolled to. */
+  [data-reveal],
+  [data-reveal="words"] .words__w > span,
+  .frame__clip,
+  .frame__clip > *,
+  .rule::after,
+  .drift__content {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .fill > span {
+    opacity: 1 !important;
+  }
+
+  .specs__figure,
+  .article__aside {
+    position: static;
+  }
+
+  /* The sheet of a product in as few pages as will hold it. */
+  .product--page .product__grid {
+    row-gap: 1.75rem;
+  }
+
+  .product .product__object img {
+    width: auto;
+    max-height: 60mm;
+    object-fit: contain;
+  }
+
+  .hero__lede {
+    color: inherit;
+  }
+
+  .props__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .props__list li,
+  .props__list li:last-child {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding-block: 1rem 0;
+    border-bottom: 0;
+  }
+
+  .props__list :is(h3, .lede) {
+    grid-column: 1 / -1;
+  }
+
+  .props__list h3 {
+    font-size: 1.3rem;
+  }
+
+  .spec-list > div {
+    padding-block: 0.45rem;
+  }
+
+  .specs__sheet {
+    gap: 1.4rem;
+  }
+
+  .figures {
+    grid-template-columns: 2.35fr 1fr 1fr 1.4fr;
+  }
+
+  .figures > div:is(:first-child, :last-child) {
+    grid-column: auto;
+  }
+
+  .figures dd {
+    font-size: 2.1rem;
+  }
+
+  .film .media {
+    width: 128mm;
+  }
+
+  .details__grid {
+    grid-template-columns: 4fr 8fr;
+    grid-template-rows: auto 1fr;
+    gap: 1.5rem;
+    max-width: 138mm;
+  }
+
+  .details__grid figure:first-child {
+    grid-row: 1 / -1;
+  }
+
+  .specs__pin,
+  .stack__layer {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  figure,
+  li,
+  dl > div,
+  blockquote,
+  .specs__sheet > section,
+  section:has(.quads, .modules),
+  .tenere-head__grid {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  .label {
+    break-after: avoid;
+  }
+
+  /* The word and what it means, on one sheet; and the specifications on theirs. */
+  #company,
+  #specifications {
+    break-before: page;
+  }
+
+  /* Its marks stand above the line, and would print on the sheet before. */
+  .company__deva {
+    padding-top: 0.3em;
+  }
+
+  .article__aside,
+  .specs__figure {
+    grid-column: 1 / span 4;
+  }
+
+  .prose,
+  .specs__sheet {
+    grid-column: 5 / -1;
+  }
+
+  /* Where to find us, on one line. */
+  .footer {
+    padding-block: 0;
+    break-inside: avoid;
+  }
+
+  .footer__top {
+    display: block;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .footer__col {
+    flex-flow: row wrap;
+    gap: 0 1.5rem;
+    font-size: 0.875rem;
+  }
+
+  .footer__legal {
+    margin-top: 0.25rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

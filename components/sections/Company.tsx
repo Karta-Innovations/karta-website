@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Words } from "@/components/motion/Words";
-import { SITE } from "@/lib/site";
+import { NameInLight } from "@/components/world/NameInLight";
+import { delay } from "@/lib/delay";
 import { COMPANY } from "@/lib/stack";
 
 /** The name, what it means, and the company behind it. */
@@ -8,13 +9,11 @@ export function Company() {
   return (
     <section id="company" className="company section" data-tone="night" aria-labelledby="company-title">
       <div className="wrap">
-        <div className="company__name">
-          <p className="deva company__deva" lang="sa" data-reveal="fade" aria-hidden>
-            {SITE.devanagari}
-          </p>
+        <div className="sheet company__name">
+          <NameInLight className="company__deva" />
           <div className="company__meaning">
             <p className="label" data-reveal>
-              Karta <span className="muted">· Sanskrit, noun</span>
+              Karta, a noun in Sanskrit
             </p>
             <h2 id="company-title" className="t-1">
               <Words text="The one who acts." /> <Words className="company__second" text="And answers for it." delay={240} />
@@ -24,23 +23,23 @@ export function Company() {
 
         <div className="rule" data-reveal />
 
-        <div className="company__body">
+        <div className="sheet company__body">
           <p className="t-2 company__statement" data-reveal>
             {COMPANY.statement}
           </p>
           <ul className="company__pillars">
             {COMPANY.pillars.map((pillar, index) => (
-              <li key={pillar.label} data-reveal style={{ "--d": `${index * 90}ms` } as React.CSSProperties}>
-                <h3 className="label label--soft">{pillar.label}</h3>
+              <li key={pillar.label} data-reveal style={delay(index * 90)}>
+                <h3 className="t-4">{pillar.label}</h3>
                 <p className="body">{pillar.body}</p>
               </li>
             ))}
           </ul>
           <div className="company__actions" data-reveal>
-            <Link href="/careers" className="rule-link">
+            <Link href="/careers" className="link">
               Open roles in Hyderabad
             </Link>
-            <Link href="/field-notes" className="rule-link">
+            <Link href="/field-notes" className="link">
               Field notes
             </Link>
           </div>

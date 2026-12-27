@@ -1,49 +1,46 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
+import { uncover } from "@/lib/scroll";
 
 /**
- * Marks `[data-reveal]` elements as they enter the viewport; the stylesheet
- * does the animating. Also flags the document as hydrated so the three-second
- * safety valve in the CSS stands down.
+ * Marks `[data-reveal]` elements as they enter the viewport, or as the
+ * keyboard reaches something inside them; the stylesheet does the animating.
+ * The opening view (`data-now`) needs none of this. Also flags the document as
+ * hydrated, so the safety valve in BootScript stands down.
  */
 export function RevealObserver() {
   const pathname = usePathname();
 
-  useEffect(() => {
+  // With the page itself: an ordinary effect would wait for the page transition to end.
+  useLayoutEffect(() => {
     document.documentElement.setAttribute("data-hydrated", "");
-    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in])"));
-    if (targets.length === 0) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-      targets.forEach((element) => element.setAttribute("data-in", ""));
-      return;
-    }
-
-    // Elements marked `data-now` belong to the opening view: they arrive with the
-    // page rather than waiting to be scrolled to, however tall the screen is.
-    const waiting = targets.filter((element) => !element.hasAttribute("data-now"));
-    const frame = requestAnimationFrame(() => {
-      targets.forEach((element) => {
-        if (element.hasAttribute("data-now")) element.setAttribute("data-in", "");
-      });
-    });
-
+    const targets = document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in], [data-now])");
+    const show = (element: Element) => {
+      element.setAttribute("data-in", "");
+      observer.unobserve(element);
+    };
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.setAttribute("data-in", "");
-          observer.unobserve(entry.target);
-        });
-      },
+      (entries) => entries.filter((entry) => entry.isIntersecting).forEach((entry) => show(entry.target)),
       { rootMargin: "0px 0px -9% 0px", threshold: 0.06 },
     );
-    waiting.forEach((element) => observer.observe(element));
+    targets.forEach((element) => observer.observe(element));
+
+    // Someone at a keyboard should not wait out a delay to see where they are.
+    const onFocus = (event: FocusEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const held = event.target.closest<HTMLElement>("[data-reveal]:not([data-now])");
+      held?.style.setProperty("--d", "0ms");
+      if (held) show(held);
+      // The opening stays put while the page slides over it. To the browser it is still in sight.
+      const beneath = event.target.closest<HTMLElement>("[data-beneath]");
+      if (beneath?.parentElement && event.target.matches(":focus-visible")) uncover(beneath.parentElement);
+    };
+    document.addEventListener("focusin", onFocus);
     return () => {
-      cancelAnimationFrame(frame);
       observer.disconnect();
+      document.removeEventListener("focusin", onFocus);
     };
   }, [pathname]);
 

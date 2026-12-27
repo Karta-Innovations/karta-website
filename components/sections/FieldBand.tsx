@@ -1,23 +1,28 @@
 import Image from "next/image";
+import { Drift } from "@/components/motion/Drift";
 import { Words } from "@/components/motion/Words";
 
-/** A full-width picture from the test site: Karta's own aircraft on its stand at dusk, with one line over it. */
-export function FieldBand() {
+interface FieldBandProps {
+  src: string;
+  /** What the picture shows. */
+  alt: string;
+  /** Names the section for assistive technology. */
+  label: string;
+  line: string[];
+  /** Names the crop that keeps the subject in view. */
+  crop: "camp";
+}
+
+/** A full-width picture from the test site with one line over it. On a phone the line sits under the picture. */
+export function FieldBand({ src, alt, label, line, crop }: FieldBandProps) {
   return (
-    <section className="band" data-tone="night" aria-label="At the test site">
-      <Image
-        src="/imagery/field/site-dusk-aircraft-wide.jpg"
-        alt="Karta's fixed-wing test aircraft on its stand at a flight test site, under a pink dusk sky."
-        fill
-        sizes="100vw"
-        className="band__picture"
-      />
+    <section className={`band band--${crop}`} data-tone="night" aria-label={label}>
+      <Drift className="band__picture" from={-5} to={5}>
+        <Image src={src} alt={alt} fill sizes="(max-width: 700px) 140vw, 100vw" quality={60} />
+      </Drift>
       <div className="band__shade" aria-hidden />
       <div className="wrap band__copy">
-        <p className="label" data-reveal>
-          At the test site
-        </p>
-        <Words as="p" className="t-1" text={["The team that writes", "the code flies it."]} />
+        <Words as="p" className="t-1" text={line} />
       </div>
     </section>
   );

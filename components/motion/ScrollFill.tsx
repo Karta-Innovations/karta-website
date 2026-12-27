@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, type CSSProperties, type ElementType } from "react";
-import { useMotionValueEvent, useScroll } from "framer-motion";
 import { cn } from "@/lib/cn";
+import { useScrollProgress, type ScrollRange } from "@/lib/useScrollProgress";
 
 interface ScrollFillProps {
   text: string;
@@ -10,18 +10,20 @@ interface ScrollFillProps {
   className?: string;
 }
 
+const READING: ScrollRange = { start: [0, 0.82], end: [1, 0.42] };
+
 /**
  * A statement that inks itself in, word by word, as it is scrolled through.
  * The words are always present and readable; only their weight on the page
- * changes. Reduced-motion visitors get it fully inked (see the stylesheet).
+ * changes. Reduced-motion visitors get it fully inked.
  */
 export function ScrollFill({ text, as: Tag = "p", className }: ScrollFillProps) {
   const ref = useRef<HTMLElement>(null);
   const words = text.split(" ");
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.82", "end 0.42"] });
 
-  useMotionValueEvent(scrollYProgress, "change", (value) => {
-    ref.current?.style.setProperty("--p", value.toFixed(4));
+  useScrollProgress(ref, READING, (progress) => {
+    if (progress === null) ref.current?.style.removeProperty("--p");
+    else ref.current?.style.setProperty("--p", progress.toFixed(4));
   });
 
   return (

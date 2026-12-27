@@ -3,15 +3,12 @@
  * Writes the vector logo files in public/brand and the app icons, from the
  * same outlines the site's <Mark> and <Wordmark> components draw.
  *
- *   node scripts/build-brand-assets.mjs            # SVG only
- *   FFMPEG=/path/to/ffmpeg node scripts/build-brand-assets.mjs   # SVG + PNG icons
- *
- * The PNG step needs an ffmpeg built with librsvg.
+ *   node scripts/build-brand-assets.mjs
  */
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "public", "brand");
@@ -31,9 +28,9 @@ const stem = grab(markSource, "stem");
 const karta = grab(wordSource, "const KARTA");
 const innovations = grab(wordSource, "const INNOVATIONS");
 
-const INDIGO = "#0B0F2E";
-const INK = "#141A47";
-const CREAM = "#F4F0E8";
+const NIGHT = "#14191B";
+const INK = "#14191B";
+const PAPER = "#F2F4F3";
 
 // The fix keeps the bronze of the master logo: its colour by angle, sampled every four degrees.
 const bronze = JSON.parse(readFileSync(join(root, "components", "brand", "fix-sheen.json"), "utf8"));
@@ -81,20 +78,20 @@ function icon(size, inset) {
   const box = 134 / (1 - inset * 2);
   const offsetX = 76 - (box - 108) / 2;
   const offsetY = 62 - (box - 134) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${offsetX} ${offsetY} ${box} ${box}" width="${size}" height="${size}"><rect x="${offsetX}" y="${offsetY}" width="${box}" height="${box}" fill="${INDIGO}"/>${markBody(CREAM)}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${offsetX} ${offsetY} ${box} ${box}" width="${size}" height="${size}"><rect x="${offsetX}" y="${offsetY}" width="${box}" height="${box}" fill="${NIGHT}"/>${markBody(PAPER)}</svg>\n`;
 }
 
 // The site ships only its icons. The full set of marks and lockups lives in the
 // brand kit outside this repository; uncomment the lines below to write them here.
 const files = {
-  // "karta-mark-on-indigo.svg": mark(CREAM),
-  // "karta-mark-on-cream.svg": mark(INK),
-  // "karta-mark-mono-cream.svg": mark(CREAM, true),
-  // "karta-mark-mono-indigo.svg": mark(INK, true),
-  // "karta-lockup-on-indigo.svg": lockup(CREAM),
-  // "karta-lockup-on-cream.svg": lockup(INK),
-  // "karta-lockup-full-on-indigo.svg": lockup(CREAM, CREAM),
-  // "karta-lockup-full-on-cream.svg": lockup(INK, INK),
+  // "karta-mark-on-night.svg": mark(PAPER),
+  // "karta-mark-on-paper.svg": mark(INK),
+  // "karta-mark-mono-paper.svg": mark(PAPER, true),
+  // "karta-mark-mono-night.svg": mark(INK, true),
+  // "karta-lockup-on-night.svg": lockup(PAPER),
+  // "karta-lockup-on-paper.svg": lockup(INK),
+  // "karta-lockup-full-on-night.svg": lockup(PAPER, PAPER),
+  // "karta-lockup-full-on-paper.svg": lockup(INK, INK),
   "karta-icon.svg": icon(512, 0.2),
 };
 void [INK, mark, lockup]; // kept for the lines above
@@ -102,31 +99,20 @@ for (const [name, body] of Object.entries(files)) writeFileSync(join(out, name),
 writeFileSync(join(root, "app", "icon.svg"), icon(64, 0.16));
 console.log(`Wrote ${Object.keys(files).length} SVG files to public/brand and app/icon.svg`);
 
-const ffmpeg = process.env.FFMPEG;
-if (ffmpeg) {
-  const raster = (svg, size, target) => {
-    const temp = join(out, `.tmp-${size}.svg`);
-    writeFileSync(temp, svg);
-    execFileSync(ffmpeg, ["-v", "error", "-y", "-i", temp, "-vf", `scale=${size}:${size}`, "-frames:v", "1", target]);
-    execFileSync("rm", ["-f", temp]);
-  };
-  raster(icon(512, 0.22), 512, join(out, "karta-icon-512.png"));
-  raster(icon(512, 0.22), 192, join(out, "karta-icon-192.png"));
-  raster(icon(512, 0.18), 180, join(root, "app", "apple-icon.png"));
-  // favicon.ico: one 48 px PNG inside an ICO container.
-  const png48 = join(out, ".tmp-favicon.png");
-  raster(icon(64, 0.16), 48, png48);
-  const png = readFileSync(png48);
-  execFileSync("rm", ["-f", png48]);
-  const header = Buffer.alloc(22);
-  header.writeUInt16LE(1, 2); // type: icon
-  header.writeUInt16LE(1, 4); // one image
-  header.writeUInt8(48, 6);
-  header.writeUInt8(48, 7);
-  header.writeUInt16LE(1, 10); // colour planes
-  header.writeUInt16LE(32, 12); // bits per pixel
-  header.writeUInt32LE(png.length, 14);
-  header.writeUInt32LE(22, 18); // offset of the image data
-  writeFileSync(join(root, "app", "favicon.ico"), Buffer.concat([header, png]));
-  console.log("Wrote PNG icons and favicon.ico");
-}
+const raster = (svg, size) => sharp(Buffer.from(svg), { density: 300 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
+writeFileSync(join(out, "karta-icon-512.png"), await raster(icon(512, 0.22), 512));
+writeFileSync(join(out, "karta-icon-192.png"), await raster(icon(512, 0.22), 192));
+writeFileSync(join(root, "app", "apple-icon.png"), await raster(icon(512, 0.18), 180));
+// favicon.ico: one 48 px PNG inside an ICO container.
+const png = await raster(icon(64, 0.16), 48);
+const header = Buffer.alloc(22);
+header.writeUInt16LE(1, 2); // type: icon
+header.writeUInt16LE(1, 4); // one image
+header.writeUInt8(48, 6);
+header.writeUInt8(48, 7);
+header.writeUInt16LE(1, 10); // colour planes
+header.writeUInt16LE(32, 12); // bits per pixel
+header.writeUInt32LE(png.length, 14);
+header.writeUInt32LE(22, 18); // offset of the image data
+writeFileSync(join(root, "app", "favicon.ico"), Buffer.concat([header, png]));
+console.log("Wrote PNG icons and favicon.ico");

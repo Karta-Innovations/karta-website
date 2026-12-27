@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Tooling, not part of the site.
+    ".claude/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

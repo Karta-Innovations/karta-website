@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { EngageForm } from "@/components/forms/EngageForm";
-import { PageHeader } from "@/components/primitives/PageHeader";
+import { Words } from "@/components/motion/Words";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { delay } from "@/lib/delay";
+import { pageMetadata } from "@/lib/metadata";
+import { trailSchema } from "@/lib/schema";
 import { SITE } from "@/lib/site";
 
-const description =
-  "A direct line to Karta engineering: evaluation flights, integrations and complete systems. Talk to the team that builds and flies it.";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Talk to engineering",
-  description,
-  alternates: { canonical: "/engage" },
-  openGraph: { type: "website", url: "/engage", title: "Talk to engineering · Karta Innovations", description },
-};
+  description:
+    "A direct line to Karta engineering: evaluation flights, integrations and complete systems. Talk to the team that builds and flies it.",
+  path: "/engage",
+});
 
 const INCLUDE = [
   "Your platform and autopilot",
@@ -21,51 +22,47 @@ const INCLUDE = [
 
 export default function EngagePage() {
   return (
-    <>
-      <PageHeader
-        eyebrow="Start a conversation"
-        title="Talk to engineering."
-        intro={
-          <p className="lede">
-            Tell us about your platform, where it has to fly and what you need. The reply comes from the people
-            who build and fly SkyAnchor.
+    <section className="engage" data-tone="paper" aria-labelledby="engage-title">
+      <div className="wrap sheet engage__grid">
+        <header className="engage__intro">
+          <Words now as="h1" id="engage-title" className="t-1" text={["Talk to", "engineering."]} delay={80} />
+          <p className="lede" data-reveal data-now style={delay(220)}>
+            Tell us about your platform, where it has to fly and what you need. The reply comes from the people who
+            build and fly SkyAnchor.
           </p>
-        }
-      />
+        </header>
 
-      <section className="section" data-tone="cream">
-        <div className="wrap engage">
-          <div className="engage__form">
-            <EngageForm />
-          </div>
-
-          <aside className="engage__aside">
-            <section>
-              <h2 className="label">Direct</h2>
-              <a href={`mailto:${SITE.email}`} className="t-4 engage__mail">
-                {SITE.email}
-              </a>
-            </section>
-            <section>
-              <h2 className="label">Find us</h2>
-              <address>
-                {SITE.address.map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
-              </address>
-              <p className="label">{SITE.coordinates}</p>
-            </section>
-            <section>
-              <h2 className="label">Useful to include</h2>
-              <ul className="engage__list">
-                {INCLUDE.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          </aside>
+        <div className="engage__form" data-reveal data-now style={delay(260)}>
+          <EngageForm />
         </div>
-      </section>
-    </>
+
+        <div className="engage__facts" data-reveal data-now style={delay(320)}>
+          <section>
+            <h2 className="label label--soft">Useful to include</h2>
+            <ul>
+              {INCLUDE.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h2 className="label label--soft">Direct</h2>
+            <a href={`mailto:${SITE.email}`} className="link">
+              {SITE.email}
+            </a>
+          </section>
+          <section>
+            <h2 className="label label--soft">Find us</h2>
+            <address>
+              {SITE.address.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+              <span className="muted">{SITE.coordinates}</span>
+            </address>
+          </section>
+        </div>
+      </div>
+      <JsonLd data={trailSchema([{ name: "Talk to engineering", path: "/engage" }])} />
+    </section>
   );
 }

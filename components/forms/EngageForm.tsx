@@ -1,175 +1,196 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight } from "@phosphor-icons/react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type FocusEvent, type FormEvent } from "react";
+import { Arrow } from "@/components/primitives/Arrow";
+import { FIELD_ERRORS, INTENTS, LIMITS, WAYS, checkField, type EngageField } from "@/lib/engage";
 
-type Intent = "operational" | "partnership" | "press";
-type FormState = "idle" | "submitting" | "success" | "error";
+/** Fetched while the message is on its way. It is only a flourish: where it cannot be had, the words stand alone. */
+const fetchFlypast = (): Promise<{ default: ComponentType }> => import("@/components/world/Acknowledge").catch(() => ({ default: () => null }));
+const Acknowledge = lazy(fetchFlypast);
 
-interface EngageFormState {
-  intent: Intent;
-  name: string;
-  email: string;
-  organisation: string;
-  message: string;
-  /** Honeypot: real visitors never see or fill this; bots do. */
-  botField: string;
-}
+type Errors = Partial<Record<EngageField, string>>;
+type Status = "idle" | "sending" | "sent" | "failed";
 
-const INTENTS: { id: Intent; label: string; detail: string }[] = [
-  { id: "operational", label: "Operational", detail: "Evaluation flights · integration · procurement" },
-  { id: "partnership", label: "Partnership", detail: "Platforms · channels · research" },
-  { id: "press", label: "Press", detail: "Media · briefings" },
-];
+const FIELDS = Object.keys(FIELD_ERRORS) as EngageField[];
 
-const initial: EngageFormState = {
-  intent: "operational",
-  name: "",
-  email: "",
-  organisation: "",
-  message: "",
-  botField: "",
-};
-
+/**
+ * The contact form. It is a plain form that posts to /api/engage, so it works
+ * without script; with script it checks as you go and answers in place.
+ */
 export function EngageForm() {
-  const [data, setData] = useState<EngageFormState>(initial);
-  const [state, setState] = useState<FormState>("idle");
-  const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const sentRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<Status>("idle");
+  const [errors, setErrors] = useState<Errors>({});
+  const [failure, setFailure] = useState("");
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  // From here on the form checks itself. `/engage?about=…` starts the message,
+  // unless the visitor already has.
+  useEffect(() => {
+    if (formRef.current) formRef.current.noValidate = true;
+    const about = new URLSearchParams(window.location.search).get("about");
+    const way = WAYS.find((item) => item.id === about);
+    const message = formRef.current?.elements.namedItem("message");
+    if (way && message instanceof HTMLTextAreaElement && !message.value) message.value = `${way.opening}\n\n`;
+  }, []);
+
+  useEffect(() => {
+    if (status === "sent") sentRef.current?.focus();
+  }, [status]);
+
+  function setError(field: EngageField, message: string | null) {
+    setErrors((current) => ({ ...current, [field]: message ?? undefined }));
+  }
+
+  // Leaving a field that has something in it checks it. Leaving an empty one says nothing yet.
+  function onBlur(event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const field = event.target.name as EngageField;
+    if (event.target.value.trim()) setError(field, checkField(field, event.target.value));
+  }
+
+  // Once a field is marked wrong it is cleared as soon as it is right.
+  function onInput(event: FormEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = event.currentTarget;
+    const field = name as EngageField;
+    if (errors[field] && !checkField(field, value)) setError(field, null);
+  }
+
+  function focusFirst(found: Errors) {
+    const first = FIELDS.find((field) => found[field]);
+    const element = first && formRef.current?.elements.namedItem(first);
+    if (element instanceof HTMLElement) element.focus();
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setState("submitting");
-    setError(null);
+    if (status === "sending") return;
+    const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+
+    const found: Errors = {};
+    for (const field of FIELDS) {
+      const problem = checkField(field, data[field] ?? "");
+      if (problem) found[field] = problem;
+    }
+    setErrors(found);
+    setFailure("");
+    if (Object.keys(found).length) {
+      setStatus("idle");
+      focusFirst(found);
+      return;
+    }
+
+    setStatus("sending");
+    void fetchFlypast();
     try {
-      const res = await fetch("/api/engage", {
+      const response = await fetch("/api/engage", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(data),
       });
-      const body = (await res.json()) as { success: boolean; error?: string };
-      if (!res.ok || !body.success) throw new Error(body.error ?? "Submission failed");
-      setState("success");
-      setData(initial);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Submission failed");
-      setState("error");
+      const answer = (await response.json()) as { success: boolean; error?: string; fields?: Errors };
+      if (response.ok && answer.success) {
+        setStatus("sent");
+        return;
+      }
+      if (answer.fields) {
+        setErrors(answer.fields);
+        focusFirst(answer.fields);
+      }
+      setFailure(answer.error ?? "Your message was not sent. Please try again.");
+    } catch {
+      setFailure("Your message was not sent: we could not reach the server. Check your connection and try again.");
     }
+    setStatus("failed");
   }
 
-  function update<K extends keyof EngageFormState>(key: K, value: EngageFormState[K]) {
-    setData((prev) => ({ ...prev, [key]: value }));
+  if (status === "sent") {
+    return (
+      <div ref={sentRef} className="form__sent" tabIndex={-1} role="status">
+        <h2 className="t-2">Your message is with engineering.</h2>
+        <p className="lede">The reply comes by email, from the people who build and fly it.</p>
+        <Suspense>
+          <Acknowledge />
+        </Suspense>
+      </div>
+    );
   }
+
+  const shared = (field: EngageField) => ({
+    id: `engage-${field}`,
+    name: field,
+    required: true,
+    maxLength: LIMITS[field],
+    "aria-invalid": errors[field] ? true : undefined,
+    "aria-describedby": errors[field] ? `engage-${field}-error` : undefined,
+    onBlur,
+    onInput,
+  });
+  const problem = (field: EngageField) =>
+    errors[field] ? (
+      <p id={`engage-${field}-error`} className="field__error">
+        {errors[field]}
+      </p>
+    ) : null;
 
   return (
-    <form onSubmit={onSubmit} className="form">
-      {/* Honeypot: hidden from people and assistive technology. Bots that fill
-          every field trip it and the server quietly discards the submission. */}
-      <div aria-hidden className="form__trap">
+    <form ref={formRef} className="form" method="post" action="/api/engage" onSubmit={onSubmit}>
+      {/* Off the page and out of the tab order. Only software that fills every field fills this one. */}
+      <div aria-hidden className="unseen">
         <label>
-          Company website
-          <input
-            type="text"
-            name="company_website"
-            tabIndex={-1}
-            autoComplete="off"
-            value={data.botField}
-            onChange={(event) => update("botField", event.target.value)}
-          />
+          Leave this empty
+          <input type="text" name="reference" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 
       <fieldset className="form__intent">
-        <legend className="label">What is this about</legend>
+        <legend className="label label--soft">What is this about?</legend>
         <div>
-          {INTENTS.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              className="intent"
-              aria-pressed={data.intent === item.id}
-              onClick={() => update("intent", item.id)}
-            >
-              <span className="intent__n">{String(index + 1).padStart(2, "0")}</span>
-              <strong>{item.label}</strong>
-              <span>{item.detail}</span>
-            </button>
+          {INTENTS.map((intent, index) => (
+            <label key={intent.id} className="intent">
+              <input type="radio" name="intent" value={intent.id} defaultChecked={index === 0} />
+              <strong>{intent.label}</strong>
+              <span>{intent.detail}</span>
+            </label>
           ))}
         </div>
       </fieldset>
 
       <div className="form__grid">
-        <Field label="Name" name="name" value={data.name} onChange={(v) => update("name", v)} required autoComplete="name" />
-        <Field
-          label="Email"
-          name="email"
-          type="email"
-          value={data.email}
-          onChange={(v) => update("email", v)}
-          required
-          autoComplete="email"
-        />
-        <Field
-          label="Organisation"
-          name="organisation"
-          value={data.organisation}
-          onChange={(v) => update("organisation", v)}
-          required
-          autoComplete="organization"
-          wide
-        />
-        <label className="field field--wide">
-          <span>Message</span>
+        <div className="field">
+          <label htmlFor="engage-name">Name</label>
+          <input type="text" autoComplete="name" {...shared("name")} />
+          {problem("name")}
+        </div>
+        <div className="field">
+          <label htmlFor="engage-email">Email</label>
+          <input type="email" autoComplete="email" {...shared("email")} />
+          {problem("email")}
+        </div>
+        <div className="field field--wide">
+          <label htmlFor="engage-organisation">Organisation</label>
+          <input type="text" autoComplete="organization" {...shared("organisation")} />
+          {problem("organisation")}
+        </div>
+        <div className="field field--wide">
+          <label htmlFor="engage-message">Message</label>
           <textarea
-            name="message"
-            value={data.message}
-            required
-            rows={6}
-            minLength={10}
-            maxLength={4000}
+            rows={5}
             placeholder="Your platform, where it has to fly, and what you need from us."
-            onChange={(event) => update("message", event.target.value)}
+            {...shared("message")}
           />
-        </label>
+          {problem("message")}
+        </div>
       </div>
 
       <div className="form__foot">
-        <button type="submit" disabled={state === "submitting" || state === "success"} className="btn">
-          <span>{state === "submitting" ? "Sending" : state === "success" ? "Sent" : "Send to engineering"}</span>
-          <ArrowRight size={16} weight="bold" aria-hidden />
+        <button type="submit" className="btn" aria-disabled={status === "sending" || undefined}>
+          <span>{status === "sending" ? "Sending" : "Send to engineering"}</span>
+          <Arrow />
         </button>
-        <p className="form__status" role="status" aria-live="polite" data-state={state}>
-          {state === "success" ? "Received. Expect a reply from the engineering team by email." : null}
-          {state === "error" && error ? error : null}
+        <p className="form__failure" role="alert">
+          {failure}
         </p>
       </div>
     </form>
-  );
-}
-
-interface FieldProps {
-  label: string;
-  name: string;
-  value: string;
-  onChange: (value: string) => void;
-  type?: string;
-  required?: boolean;
-  autoComplete?: string;
-  wide?: boolean;
-}
-
-function Field({ label, name, value, onChange, type = "text", required, autoComplete, wide }: FieldProps) {
-  return (
-    <label className={wide ? "field field--wide" : "field"}>
-      <span>{label}</span>
-      <input
-        type={type}
-        name={name}
-        value={value}
-        required={required}
-        autoComplete={autoComplete}
-        maxLength={name === "name" ? 120 : 180}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
   );
 }

@@ -8,6 +8,8 @@ interface WordsProps {
   className?: string;
   /** Delay before the first word, in milliseconds. */
   delay?: number;
+  /** Part of the opening view: animated from the first paint, not on scroll. */
+  now?: boolean;
   id?: string;
 }
 
@@ -16,7 +18,7 @@ interface WordsProps {
  * element enters the viewport. Words stay real text with real spaces, so the
  * sentence reads normally to assistive technology and to search.
  */
-export function Words({ text, as: Tag = "span", className, delay = 0, id }: WordsProps) {
+export function Words({ text, as: Tag = "span", className, delay = 0, now = false, id }: WordsProps) {
   const lines = (Array.isArray(text) ? text : [text]).map((line) => line.split(" "));
   // Position of each line's first word in the whole sentence, for the stagger.
   const starts = lines.map((_, lineIndex) =>
@@ -24,7 +26,13 @@ export function Words({ text, as: Tag = "span", className, delay = 0, id }: Word
   );
 
   return (
-    <Tag id={id} className={cn("words", className)} data-reveal="words" style={{ "--d": `${delay}ms` } as CSSProperties}>
+    <Tag
+      id={id}
+      className={cn("words", className)}
+      data-reveal="words"
+      data-now={now ? "" : undefined}
+      style={{ "--d": `${delay}ms` } as CSSProperties}
+    >
       {lines.map((words, lineIndex) => {
         const content = words.map((word, wordIndex) => (
           <span key={`${lineIndex}-${wordIndex}`}>

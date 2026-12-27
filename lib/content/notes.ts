@@ -22,194 +22,64 @@ export interface FieldNote {
 export const NOTES: FieldNote[] = [
   {
     slug: "skyanchor-uncertainty",
-    title: "Why SkyAnchor treats location as confidence, not certainty",
+    title: "Why SkyAnchor says how far to trust a position",
     summary:
-      "A short note on why GPS-denied navigation should expose trust, not just coordinates.",
+      "Without GPS, a position is an estimate, and some estimates are better than others. SkyAnchor sends its confidence along with the position, so that the rest of the aircraft can act on both.",
     author: "Sarath Irigireddy",
     role: "Edge stack lead",
     date: "2026-06-30",
-    readingMinutes: 6,
+    readingMinutes: 2,
     tags: ["Edge", "SkyAnchor", "Autonomy", "Engineering"],
     body: [
       {
         type: "p",
-        text: "Most navigation systems speak in coordinates. Latitude, longitude, altitude. Maybe velocity. Maybe orientation.",
+        text: "Most navigation systems report coordinates: latitude, longitude, altitude, perhaps velocity and orientation. A vehicle also needs to know how much confidence to place in them.",
       },
       {
         type: "p",
-        text: "That is useful, but incomplete.",
+        text: "This matters most when GPS is unreliable, degraded or unavailable. Position is then an estimate, formed from partial signals in changing conditions, and its quality varies during the flight. SkyAnchor is built around that.",
       },
+      { type: "h2", text: "What a bare coordinate hides" },
       {
         type: "p",
-        text: "A vehicle does not only need to know where it is. It needs to know how much confidence it should place in that answer.",
+        text: "A coordinate looks equally precise whether the system behind it is certain or not. It can go on updating after the evidence for it has weakened, while planners, displays, autonomy logic and flight systems use it as if it were ground truth. This is the failure we care about: a system that becomes less certain and does not say so.",
       },
+      { type: "h2", text: "What SkyAnchor publishes" },
       {
         type: "p",
-        text: "This distinction becomes critical when GPS is unreliable, degraded, or unavailable. In those conditions, location is no longer a single clean fact coming from one trusted source. It becomes an estimate formed from partial signals, changing conditions, and varying confidence.",
-      },
-      {
-        type: "p",
-        text: "SkyAnchor is built around that reality.",
-      },
-      {
-        type: "h2",
-        text: "Position alone is not enough",
-      },
-      {
-        type: "p",
-        text: "A coordinate without confidence can be dangerous.",
-      },
-      {
-        type: "p",
-        text: "It may look precise even when the underlying system is uncertain. It may continue updating even when the evidence supporting it has weakened. It may be consumed by planners, displays, autonomy logic, or flight systems as if it were ground truth.",
-      },
-      {
-        type: "p",
-        text: "That is the failure mode we care about.",
-      },
-      {
-        type: "quote",
-        text: "A system should not silently become less certain while continuing to sound equally confident.",
-      },
-      {
-        type: "p",
-        text: "SkyAnchor's role is to make that confidence visible.",
-      },
-      {
-        type: "h2",
-        text: "What SkyAnchor publishes",
-      },
-      {
-        type: "p",
-        text: "SkyAnchor does not treat position as a bare number.",
-      },
-      {
-        type: "p",
-        text: "It exposes a navigation belief: where the vehicle is estimated to be, how fresh that estimate is, and how much trust downstream systems should place in it.",
-      },
-      {
-        type: "p",
-        text: "That lets other parts of the stack make better decisions.",
+        text: "SkyAnchor publishes where it estimates the vehicle to be, how fresh that estimate is, and how much trust downstream systems should place in it. With all three, the rest of the stack can decide better:",
       },
       {
         type: "ul",
         items: [
-          "A planner can wait when location confidence is low.",
-          "A mission system can avoid committing to precise actions until the estimate improves.",
-          "A safety layer can distinguish between \"known position\" and \"best current guess.\"",
-          "An operator interface can show degraded navigation before it becomes a surprise.",
+          "A planner can wait when confidence is low.",
+          "A mission system can hold back precise actions until the estimate improves.",
+          "A safety layer can tell a known position from a best current guess.",
+          "An operator’s display can show that navigation is degrading while there is still time to act.",
         ],
       },
+      { type: "h2", text: "When the estimate is weak" },
       {
         type: "p",
-        text: "The important point is not the internal technique. The important point is the contract: consumers receive both the estimate and the confidence around it.",
-      },
-      {
-        type: "h2",
-        text: "GPS-denied does not mean guessing",
+        text: "In real operation, confidence rises and falls. The evidence is strong at one moment and ambiguous at the next. Some signals are fresh and some are stale; some are good enough for broad awareness but not for a precise manoeuvre.",
       },
       {
         type: "p",
-        text: "GPS-denied navigation is often misunderstood as replacing GPS with one alternate source.",
+        text: "SkyAnchor can report a strong estimate, a usable one that is ageing, or an uncertain one. It can also decide that an estimate should not be published as a valid global position at all.",
+      },
+      { type: "h2", text: "Why the navigation layer should do this" },
+      {
+        type: "p",
+        text: "Controllers, mission logic, maps, operator displays and safety systems all use the vehicle’s position. If they receive only a coordinate, each has to trust it blindly or make up its own rules for when to doubt it. Those rules end up undocumented, inside one node or another. When the navigation layer carries the confidence with the position, every part of the system works from the same figure.",
+      },
+      { type: "h2", text: "What it costs" },
+      {
+        type: "p",
+        text: "Many systems are optimised to produce a position as often as possible. SkyAnchor is more conservative: it will report uncertainty before it reports false precision, and it treats freshness, confidence and validity as part of its output.",
       },
       {
         type: "p",
-        text: "That is not the right framing.",
-      },
-      {
-        type: "p",
-        text: "In real operation, confidence changes over time. Some moments provide strong evidence. Other moments are ambiguous. Some signals are fresh. Some are stale. Some are useful for broad awareness but not for precise commitments.",
-      },
-      {
-        type: "p",
-        text: "SkyAnchor is designed so the system can say:",
-      },
-      {
-        type: "ul",
-        items: [
-          "\"I have a strong estimate.\"",
-          "\"I have a usable but aging estimate.\"",
-          "\"I am uncertain.\"",
-          "\"I should not publish this as valid global position.\"",
-        ],
-      },
-      {
-        type: "p",
-        text: "That last sentence matters. Knowing when not to claim certainty is part of navigation.",
-      },
-      {
-        type: "h2",
-        text: "Why this matters downstream",
-      },
-      {
-        type: "p",
-        text: "Autonomy stacks are made of consumers.",
-      },
-      {
-        type: "ul",
-        items: [
-          "Controllers consume state.",
-          "Mission logic consumes state.",
-          "Maps consume state.",
-          "Human interfaces consume state.",
-          "Safety systems consume state.",
-        ],
-      },
-      {
-        type: "p",
-        text: "If all of them receive only a coordinate, they must either trust it blindly or invent their own confidence rules after the fact.",
-      },
-      {
-        type: "p",
-        text: "SkyAnchor gives them a cleaner interface.",
-      },
-      {
-        type: "p",
-        text: "Instead of asking every downstream component to guess whether the estimate is trustworthy, the navigation layer carries that information forward. This makes confidence a shared property of the running system, not an undocumented assumption buried inside one node.",
-      },
-      {
-        type: "h2",
-        text: "Different by design",
-      },
-      {
-        type: "p",
-        text: "Many systems optimize for producing a position as often as possible.",
-      },
-      {
-        type: "p",
-        text: "SkyAnchor is stricter.",
-      },
-      {
-        type: "p",
-        text: "It is designed to avoid turning weak evidence into confident output. It favors explicit uncertainty over false precision. It treats freshness, confidence, and validity as first-class parts of the navigation product.",
-      },
-      {
-        type: "p",
-        text: "That makes the system more conservative, but also more honest.",
-      },
-      {
-        type: "p",
-        text: "And in autonomy, honesty is not a cosmetic property. It is what allows the rest of the stack to behave safely.",
-      },
-      {
-        type: "h2",
-        text: "Cost",
-      },
-      {
-        type: "p",
-        text: "This costs engineering effort.",
-      },
-      {
-        type: "p",
-        text: "It is easier to publish a coordinate. It is harder to publish confidence. It is harder still to make downstream systems respect that confidence.",
-      },
-      {
-        type: "p",
-        text: "But the payoff is important: failures that used to be silent become visible. Degradation becomes a state the system can reason about, not an accident discovered too late.",
-      },
-      {
-        type: "p",
-        text: "SkyAnchor's core principle is simple:",
+        text: "This takes engineering effort. Publishing confidence is harder than publishing a coordinate, and making downstream systems respect it is harder again. In return, failures that used to be silent become visible, and the system can respond to degraded navigation while it is happening.",
       },
       {
         type: "quote",

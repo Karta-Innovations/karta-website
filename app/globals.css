@@ -1,5 +1,7 @@
-@import "tailwindcss";
+/* Tailwind is here for its reset only. Everything else is written by hand, in this order. */
+@import "tailwindcss/preflight.css" layer(base);
 @import "./styles/base.css";
 @import "./styles/chrome.css";
 @import "./styles/home.css";
 @import "./styles/pages.css";
+@import "./styles/print.css";

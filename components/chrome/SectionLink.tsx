@@ -2,30 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentProps, MouseEvent } from "react";
-import { scrollToTarget } from "@/lib/scroll";
+import type { ComponentProps } from "react";
+import { followSection } from "@/lib/scroll";
 
 type SectionLinkProps = Omit<ComponentProps<typeof Link>, "href"> & { href: string };
 
 /**
- * A link to a homepage section. On the homepage it glides to the section;
- * from any other route it navigates there normally.
+ * A link that may point to a section of the page it is on. There it glides to
+ * the section; from any other route it navigates normally.
  */
 export function SectionLink({ href, onClick, children, ...rest }: SectionLinkProps) {
   const pathname = usePathname();
 
-  function handle(event: MouseEvent<HTMLAnchorElement>) {
-    onClick?.(event);
-    if (event.defaultPrevented || pathname !== "/" || !href.startsWith("/#")) return;
-    const target = document.querySelector<HTMLElement>(href.slice(1));
-    if (!target) return;
-    event.preventDefault();
-    window.history.replaceState(null, "", href);
-    scrollToTarget(target);
-  }
-
   return (
-    <Link href={href} onClick={handle} {...rest}>
+    <Link
+      href={href}
+      onClick={(event) => {
+        onClick?.(event);
+        followSection(event, href, pathname);
+      }}
+      {...rest}
+    >
       {children}
     </Link>
   );

@@ -1,14 +1,90 @@
 /* ==========================================================================
-   Homepage sections, in page order
+   Homepage sections, in page order. The product figures, the film and the
+   closing invitation are used on other pages too.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Hero: the test site at dusk, full bleed, the line set over it
+   The opening: dusk drawn live behind the headline, the aircraft in
+   front of it, and the land going down into the ground of the next section
    -------------------------------------------------------------------------- */
 
-.hero {
+.opening {
   position: relative;
+  background: var(--night);
+}
+
+/* What flies in front of everything. It stays with the screen until the opening has passed. */
+.opening__air {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 0;
+  pointer-events: none;
+}
+
+.opening__window {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* The aircraft goes down the page with the visitor (lib/world/scenes/escort.ts): over the paper and the pictures,
+   under the words and whatever can be pressed. */
+.escort {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+/* What is dragged stays above the words. */
+.close > .anchor__handle,
+.tenere__stage > .tenere__grip {
+  z-index: 2;
+}
+
+/* It passes behind the module. */
+.close > .anchor__air {
+  z-index: 1;
+  pointer-events: none;
+}
+
+:is(.statement__answer, .questions, .stack, .company) > .wrap,
+.statement__answer,
+.close__copy > *,
+.tenere__sheet,
+.tenere__film,
+.close__figures > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+[data-paused] .escort .live {
+  opacity: 0;
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+
+[data-live="on"] .live {
+  opacity: 1;
+}
+
+.hero {
+  --hero-fit: calc((min(100vw, 120rem) - 2 * var(--m)) / 12.35);
+  /* From the top of the words' box to the top of the headline. */
+  --over: calc(var(--nav-h) + 3rem);
+  position: sticky;
+  top: 0;
   display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   align-items: end;
   min-height: 100svh;
   overflow: hidden;
@@ -17,46 +93,144 @@
 .hero__picture {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
-.hero__picture img,
-.hero__picture .media,
-.hero__picture .media video {
-  position: absolute;
-  top: -8%;
-  left: 0;
+/* The still land, slid across on narrower windows by just as much as the live
+   camera turns: `heroCamera` in lib/world/scenes/hero-view.ts has the same numbers. */
+.hero__land {
+  --slide: clamp(0px, 21.43svh - 14.29vw, 15svh);
   width: 100%;
-  height: 116%;
+  height: 100%;
+  max-width: none;
   object-fit: cover;
-  object-position: 50% 42%;
-  transform: translate3d(0, var(--drift, 0%), 0);
-  will-change: transform;
+  object-position: calc(50% + var(--slide)) 50%;
 }
 
+/* The aircraft is in sight from the first paint on. In the dark it hangs where the live one begins; the numbers are
+   those of `scripts/draw-stills.mjs`, and `--narrow` is `narrowness` in hero-view.ts, in svh. */
+.hero__coming {
+  --narrow: clamp(0svh, (150svh - 100vw) / 1.05, 100svh);
+  position: absolute;
+  top: calc(9.2svh + 0.082 * var(--narrow));
+  left: calc(50% + 19.4svh - 0.320 * var(--narrow));
+  display: none;
+  width: calc(51.4svh - 0.162 * var(--narrow));
+  max-width: none;
+  height: auto;
+}
+
+/* The one that is there whenever none is flying stands just over the headline, with both wings in the picture. */
+.hero__sky {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: end;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.hero__aircraft {
+  --narrow: clamp(0svh, (150svh - 100vw) / 1.05, 100svh);
+  --wings: calc(60svh - 0.264 * var(--narrow));
+  position: absolute;
+  bottom: calc(-1 * var(--over) + 1rem);
+  left: min(50% + 9.8svh - 0.246 * var(--narrow), 100% - var(--wings) - 2svh);
+  width: var(--wings);
+  max-width: none;
+  height: auto;
+}
+
+/* There is never more than one of them. */
+[data-live="on"] .hero__aircraft,
+:root:not([data-paused]):has(.escort[data-live="on"]) .hero__aircraft {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-entrance] .hero__aircraft {
+    display: none;
+  }
+
+  [data-entrance="coming"] .hero__coming {
+    display: block;
+  }
+}
+
+/* The entrance (lib/entrance.ts): the still land is almost dark, just as the live one begins, and the words wait. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero__land {
+    transition: opacity 0.9s var(--ease);
+  }
+
+
+  [data-entrance] .hero__land {
+    opacity: 0.1;
+    transition: none;
+  }
+
+  /* There are no words to shade yet. */
+  .hero__shade {
+    transition: opacity 0.9s var(--ease);
+  }
+
+  [data-entrance] .hero__shade {
+    opacity: 0;
+    transition: none;
+  }
+
+  /* What it takes over from looks the same. */
+  [data-entrance] .opening .live {
+    transition: none;
+  }
+
+  html[data-entrance] .hero [data-reveal][data-now],
+  html[data-entrance] .hero [data-reveal][data-now] .words__w > span {
+    animation-play-state: paused;
+  }
+
+  [data-entrance] .hero .live-note {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* The shade of dusk, whose foot is the ground the next section stands on: one end holds the header, the other the line. */
 .hero__shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to top, rgb(11 15 46 / 0.94), rgb(11 15 46 / 0.3) 52%, rgb(11 15 46 / 0.55)),
-    linear-gradient(to right, rgb(11 15 46 / 0.45), rgb(11 15 46 / 0) 60%);
+    linear-gradient(to bottom, rgb(16 20 26 / 0.36), rgb(16 20 26 / 0) 16%),
+    linear-gradient(to top, var(--slate), rgb(16 20 26 / 0.82) 9%, rgb(16 20 26 / 0.5) 13%, rgb(16 20 26 / 0.3) 24%, rgb(16 20 26 / 0.2) 40%, rgb(16 20 26 / 0) 52%);
 }
 
 .hero__copy {
-  position: relative;
   z-index: 2;
-  padding-block: calc(var(--nav-h) + 3rem) clamp(2.5rem, 5vw, 4.5rem);
+  grid-area: 2 / 1;
+  padding-block: var(--over) clamp(1.75rem, 3vw, 3rem);
 }
 
-.hero__kicker {
-  margin-bottom: clamp(1rem, 1.8vw, 1.6rem);
-  color: var(--accent);
+/* As wide as the sheet, whatever the screen. */
+.hero__title {
+  font-size: var(--hero-fit);
+  line-height: 0.94;
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+}
+
+.hero__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) auto minmax(0, 4fr);
+  gap: 1.5rem var(--gap);
+  align-items: end;
+  margin-top: clamp(1.25rem, 2.2vw, 2.25rem);
 }
 
 .hero__lede {
   max-width: 34ch;
-  margin-top: clamp(1.25rem, 2vw, 1.9rem);
-  color: rgb(244 240 232 / 0.86);
+  color: rgb(242 244 243 / 0.92);
 }
 
 .hero__actions {
@@ -64,147 +238,1009 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 2rem;
-  margin-top: clamp(1.75rem, 2.8vw, 2.6rem);
+}
+
+/* What can be done in a live scene, and the switch that holds it still. Said only while it is drawn. */
+.live-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  font-size: var(--small);
+  color: var(--fg-2);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 1.1s var(--ease) 0.6s,
+    visibility 0s 0.6s;
+}
+
+[data-live="on"] .live-note {
+  visibility: visible;
+  opacity: 1;
+}
+
+.live-note__hint {
+  flex-basis: 100%;
+  text-align: right;
+}
+
+/* Held still, nothing follows anything. */
+[data-paused] .hero__note .live-note__hint {
+  display: none;
+}
+
+.live-note small {
+  font-size: inherit;
+  color: var(--fg-3);
+}
+
+[data-paused] .moving {
+  display: none;
+}
+
+.for-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .for-touch {
+    display: inline;
+  }
+
+  .for-mouse {
+    display: none;
+  }
+}
+
+.hero__note {
+  transition-delay: 1.6s;
+}
+
+@media (max-width: 1100px) {
+  .hero__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .hero__note {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .hero__note .live-note__hint {
+    flex-basis: auto;
+    text-align: left;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero__foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* An upright screen: three lines, each still as large as the sheet allows. */
+@media (max-aspect-ratio: 4 / 5) {
+  .hero {
+    --hero-fit: calc((100vw - 2 * var(--m)) / 8.8);
+    --words: 26.6rem;
+  }
+
+  .hero__title {
+    white-space: normal;
+  }
+
+  .hero__land {
+    object-position: calc(50% + var(--slide) - 15svh) 50%;
+  }
+
+  .hero__shade {
+    background:
+      linear-gradient(to bottom, rgb(16 20 26 / 0.36), rgb(16 20 26 / 0) 14%),
+      linear-gradient(to top, var(--slate), rgb(16 20 26 / 0.88) 9%, rgb(16 20 26 / 0.74) max(38%, 17rem), rgb(16 20 26 / 0.46) max(52%, var(--words)), rgb(16 20 26 / 0) max(64%, var(--words) + 7rem));
+  }
+}
+
+/* On the narrowest phones the words are a line longer. */
+@media (max-aspect-ratio: 4 / 5) and (max-width: 359px) {
+  .hero {
+    --words: 30rem;
+  }
+
+  /* Between the name and the menu. */
+  .hero__aircraft {
+    --wings: 24svh;
+    left: 26%;
+  }
+}
+
+/* In a low, wide window the headline reaches up to the horizon, and the shade goes with it. */
+@media (min-aspect-ratio: 17/10), (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+  .hero__shade {
+    background:
+      linear-gradient(to bottom, rgb(16 20 26 / 0.36), rgb(16 20 26 / 0) 16%),
+      linear-gradient(to top, var(--slate), rgb(16 20 26 / 0.82) 9%, rgb(16 20 26 / 0.52) 16%, rgb(16 20 26 / 0.34) 34%, rgb(16 20 26 / 0.26) 54%, rgb(16 20 26 / 0) 68%);
+  }
+}
+
+/* A low window, or a phone on its side: the words come first and nothing is held in place. */
+@media (max-height: 34rem) {
+  .hero {
+    --hero-fit: min(calc((100vw - 2 * var(--m)) / 12.35), 14svh);
+    --over: calc(var(--nav-h) + 0.5rem);
+    position: relative;
+  }
+
+  .hero__copy {
+    padding-block: var(--over) 1.25rem;
+  }
+
+
+  .hero__note .live-note__hint {
+    display: none;
+  }
+}
+
+/* There the sun stands behind the words, and the aircraft beside them. */
+@media (max-height: 34rem) and (max-width: 62rem) {
+  .hero__sky {
+    position: absolute;
+    grid-area: 1 / 1 / -1 / -1;
+    inset: 0;
+    height: 100%;
+  }
+
+  .hero__aircraft {
+    --wings: 44svh;
+    top: 14svh;
+    bottom: auto;
+    left: min(50% + 28svh, 100% - var(--wings) - 2svh);
+  }
+
+  .hero__shade {
+    background:
+      linear-gradient(to right, rgb(16 20 26 / 0.8), rgb(16 20 26 / 0.62) 50%, rgb(16 20 26 / 0.2)),
+      linear-gradient(to top, rgb(16 20 26 / 0.7), rgb(16 20 26 / 0) 60%);
+  }
 }
 
 /* --------------------------------------------------------------------------
-   Three tiles: the two systems and the flights
+   Three tiles: the two systems, and the company
    -------------------------------------------------------------------------- */
 
 .tiles {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 5fr 7fr;
+  grid-template-rows: 1fr 1fr;
   gap: 8px;
+  /* All three in one view. */
+  height: clamp(34rem, min(56vw, 100svh), 60rem);
   padding: 8px;
 }
 
 .tile {
   position: relative;
-  display: block;
-  height: clamp(24rem, 40vw, 38rem);
+  display: grid;
+  align-items: end;
   overflow: hidden;
 }
 
-.tile__photo,
-.tile__object {
-  transition: transform 1.4s var(--ease);
+/* The picture shifts in its frame as the pointer moves over the tile (components/motion/Lean.tsx). */
+.tile__view {
+  position: absolute;
+  inset: 0;
 }
 
-.tile__photo {
+.tile__picture,
+.tile__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
-.tile__object {
-  object-fit: contain;
-  padding: 30% 9% 6%;
+.tile__film {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
 }
 
-.tile:hover :is(.tile__photo, .tile__object) {
-  transform: scale(1.045);
+.tile__film[data-on] {
+  opacity: 1;
+  transition-duration: 0.2s;
+}
+
+.tile--skyanchor {
+  grid-row: 1 / -1;
+  /* The module is black, so it hangs against the last light in the sky. */
+  background: linear-gradient(to bottom, #3b4d66, #6f7c96 30%, #ad9197 54%, #c08e7c 66%, #4a4450 80%, #20262e 94%);
+}
+
+/* Set down in the space the words leave, whatever the shape of the tile. The
+   box is the picture's own, so that it lands on itself on the product page. */
+.tile__object {
+  position: absolute;
+  inset: clamp(2rem, 4.6vw, 5rem) clamp(1.5rem, 3.2vw, 3.5rem) clamp(11rem, 14.5vw, 14rem);
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.tile__object img {
+  width: min(100cqw, 100cqh * 1685 / 1500);
+  height: auto;
+}
+
+.tile--tenere :is(.tile__picture, .tile__film) {
+  object-position: 60% 30%;
+}
+
+.tile--company .tile__picture {
+  object-position: 50% 92%;
 }
 
 .tile__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(11 15 46 / 0.88), rgb(11 15 46 / 0) 48%);
-}
-
-.tile[data-tone="sand"] .tile__shade {
-  display: none;
+  background:
+    linear-gradient(to top right, rgb(20 25 27 / 0.9), rgb(20 25 27 / 0.66) 26%, rgb(20 25 27 / 0) 56%),
+    linear-gradient(to top, rgb(20 25 27 / 0.58), rgb(20 25 27 / 0) 64%),
+    linear-gradient(rgb(18 30 52 / 0.34), rgb(18 30 52 / 0.34));
 }
 
 .tile__copy {
-  position: absolute;
-  inset: clamp(1.1rem, 1.8vw, 1.6rem) clamp(1.1rem, 1.8vw, 1.6rem) auto;
+  z-index: 1;
   display: grid;
   justify-items: start;
-  gap: 0.4rem;
+  padding: clamp(1.25rem, 2.2vw, 2.25rem);
 }
 
 .tile__line {
+  margin-top: 0.6rem;
   color: var(--fg-2);
 }
 
-.tile__action {
-  min-height: 2.6rem;
-  margin-top: 0.8rem;
-  padding-inline: 1rem 0.9rem;
-  gap: 1rem;
-  font-size: 0.875rem;
+.tile:not(.tile--skyanchor) .tile__line {
+  color: rgb(242 244 243 / 0.88);
 }
 
-.tile:hover .tile__action {
-  background: var(--cream);
-  border-color: var(--cream);
-  color: var(--night);
+.tile__link {
+  margin-top: 1.1rem;
 }
 
-.tile[data-tone="sand"]:hover .tile__action {
-  background: var(--red);
-  border-color: var(--red);
+/* The link reaches over the whole tile. */
+.tile__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-@media (max-width: 900px) {
+.tile__link:focus-visible {
+  outline: 0;
+}
+
+.tile__link:focus-visible::after {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -6px;
+}
+
+@media (max-width: 1023px) {
   .tiles {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 24rem 22rem;
+    height: auto;
   }
 
-  .tile {
-    height: 26rem;
+  .tile--skyanchor {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+
+  .tile__object {
+    inset: 2rem 2.5rem 2rem 45%;
+    place-items: center end;
+  }
+}
+
+@media (max-width: 700px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 31rem 24rem 24rem;
+  }
+
+  .tile__object {
+    inset: 1.75rem 1.5rem 10rem;
+    place-items: center;
+  }
+
+  .tile--tenere :is(.tile__picture, .tile__film) {
+    object-position: 52% 30%;
+  }
+
+  .tile--company .tile__picture {
+    object-position: 46% 100%;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Statement, and the two systems in production
+   Why Karta: an aircraft that flies on GPS, jammed and then spoofed
+   One still picture beside four sentences. Where script runs and motion is
+   welcome it is pinned, and the sentences take turns as the page scrolls.
    -------------------------------------------------------------------------- */
 
-.statement {
-  padding-top: calc(var(--section) * 0.9);
+.scene__stage {
+  /* User units of the drawing per pixel of screen, near enough. */
+  --unit: 1.3;
+  /* How large the aircraft is drawn, against its own outline. */
+  --aircraft: 1.4;
+  position: relative;
+  overflow: clip;
+  padding-block: var(--section);
+  /* The marks are hung from the foot, so they run on into the band below. */
+  background-position: 50% 100%;
 }
 
-.statement__grid {
+.scene__sheet {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gap);
-  row-gap: 1.5rem;
+  row-gap: 3rem;
+  align-items: center;
 }
 
-.statement__label {
-  grid-column: 1 / span 3;
-  padding-top: 0.85rem;
+.scene__words {
+  z-index: 1;
+  grid-column: 1 / span 6;
 }
 
-.statement__body {
-  grid-column: 4 / -1;
+.scene__steps {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.scene__steps .t-1 {
+  max-width: 15em;
+}
+
+.scene__steps .lede {
+  max-width: 32ch;
+  margin-top: 0.8rem;
+}
+
+.scene__note {
+  margin-top: 2.25rem;
+  font-size: var(--small);
+  color: var(--fg-3);
+}
+
+.chart {
+  grid-column: 7 / -1;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart__plan,
+.chart__flown,
+.chart__strayed,
+.chart__gap,
+.chart__signals,
+.chart__ring,
+.chart__rotor,
+.chart__waypoint {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: calc(1.25px * var(--unit));
+}
+
+.chart__plan {
+  opacity: 0.42;
+  stroke-dasharray: calc(6px * var(--unit)) calc(6px * var(--unit));
+}
+
+.chart__flown {
+  stroke-width: calc(2.5px * var(--unit));
+}
+
+.chart__waypoint {
+  fill: var(--bg);
+}
+
+.chart__signals {
+  stroke-width: calc(1px * var(--unit));
+  stroke-opacity: 0.55;
+}
+
+.chart__signals--forged,
+.chart__strayed,
+.chart__gap,
+.chart__ring--false {
+  stroke: var(--accent-ink);
+}
+
+.chart__signals--forged {
+  stroke-opacity: 0.8;
+}
+
+.chart__strayed {
+  stroke-width: calc(1.75px * var(--unit));
+}
+
+.chart__gap {
+  stroke-dasharray: calc(2px * var(--unit)) calc(5px * var(--unit));
+}
+
+.chart__size {
+  transform: scale(calc(var(--unit) * var(--aircraft)));
+}
+
+/* Inside the aircraft's own scale, so these are drawn thinner to match the rest. */
+.chart__size .chart__ring,
+.chart__rotor {
+  stroke-width: calc(1.25px / var(--aircraft));
+}
+
+.chart__aircraft {
+  fill: var(--fg);
+}
+
+.chart__rotor {
+  stroke-opacity: 0.6;
+}
+
+/* One outline round the whole shape: the fill covers the half of the line that falls inside. */
+.chart__ghost {
+  fill: var(--bg);
+  stroke: var(--accent-ink);
+  stroke-width: calc(2.5px / var(--aircraft));
+  paint-order: stroke;
+}
+
+.chart__label {
+  fill: var(--fg);
+  font-size: calc(16px * var(--unit));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  /* A margin of ground around the words, as on a map, where a line runs under them. */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: calc(5px * var(--unit));
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translate(calc((var(--aircraft) * 62px + 12px) * var(--unit)), calc(5px * var(--unit)));
+  transition: opacity 0.6s var(--ease);
+}
+
+/* Under its ring, so it keeps clear of the edge of the screen. */
+.chart__label--false {
+  fill: var(--accent-ink);
+  text-anchor: middle;
+  transition: none;
+  transform: translate(0, calc((var(--aircraft) * 62px + 26px) * var(--unit)));
+}
+
+.chart__label--true {
+  text-anchor: end;
+  transform: translate(calc(var(--aircraft) * -52px * var(--unit)), calc(-8px * var(--unit)));
+}
+
+/* The signals fade in from above, sooner where the words sit over the drawing. */
+.chart__halfway {
+  stop-color: #b0b0b0;
+}
+
+.scene__stage[data-step="0"] .chart__label--together,
+.scene__stage[data-step="1"] .chart__label--none,
+.scene__stage:is([data-step="2"], [data-step="3"]) .chart__label--true {
+  opacity: 1;
+}
+
+@media (min-width: 1700px) {
+  .scene__stage {
+    --unit: 1.05;
+  }
+}
+
+@media (max-width: 1100px) {
+  .scene__stage {
+    --unit: 1.7;
+  }
+}
+
+@media (max-width: 900px) {
+  .scene__stage {
+    --unit: 1.3;
+  }
+
+  .scene__words,
+  .chart {
+    grid-column: 1 / -1;
+  }
+
+  .chart {
+    width: calc(100% + 2 * var(--m));
+    max-width: none;
+    margin-inline: calc(-1 * var(--m));
+  }
+
+  .chart__halfway {
+    stop-color: #000;
+  }
+}
+
+@media (max-width: 620px) {
+  .scene__stage {
+    --unit: 2.2;
+    --aircraft: 1;
+  }
+}
+
+/* Pinned: one sentence at a time, at the size of a headline, with the route
+   climbing past it across the whole screen. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
+  html[data-js] .scene {
+    height: 300svh;
+  }
+
+  html[data-js] .scene__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: calc(var(--nav-h) + 0.5rem) 2rem;
+  }
+
+  html[data-js] .scene__sheet {
+    position: relative;
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 1rem;
+    align-items: start;
+  }
+
+  html[data-js] .scene__steps {
+    gap: 0;
+  }
+
+  html[data-js] .scene__steps .t-1 {
+    max-width: 9.6em;
+    font-size: min(var(--hero), 12svh);
+    line-height: 0.98;
+    letter-spacing: -0.018em;
+  }
+
+  html[data-js] .scene__steps .lede {
+    margin-top: clamp(1rem, 1.6vw, 1.6rem);
+  }
+
+  html[data-js] .scene__steps > li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+    transition:
+      opacity 0.45s var(--ease),
+      transform 0.45s var(--ease);
+  }
+
+  html[data-js] .scene__stage[data-step="0"] .scene__steps > :nth-child(1),
+  html[data-js] .scene__stage[data-step="1"] .scene__steps > :nth-child(2),
+  html[data-js] .scene__stage[data-step="2"] .scene__steps > :nth-child(3),
+  html[data-js] .scene__stage[data-step="3"] .scene__steps > :nth-child(4) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 1.1s var(--ease) 0.2s,
+      transform 1.1s var(--ease) 0.2s;
+  }
+
+  html[data-js] .scene__note {
+    position: absolute;
+    left: var(--m);
+    bottom: 0;
+    margin: 0;
+  }
+
+  @media (min-width: 901px) {
+    html[data-js] .scene__stage {
+      --unit: 1;
+    }
+
+    html[data-js] .scene__words {
+      grid-column: 1 / span 9;
+      padding-top: clamp(1rem, 7svh, 5rem);
+    }
+
+    html[data-js] .chart {
+      position: absolute;
+      right: var(--m);
+      bottom: 0;
+      width: auto;
+      max-width: none;
+      height: min(100%, 62vw);
+    }
+  }
+
+  @media (max-width: 900px) {
+    html[data-js] .chart {
+      align-self: center;
+      max-height: calc(100% - 3.5rem);
+    }
+  }
+}
+
+/* The live scene: an aircraft over the same land, with the colour gone out of it. */
+.scene__air,
+.scene__shade,
+.scene__marks {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+/* The land rises out of the page's own slate, and goes back into it. */
+.scene__air {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 80%, transparent);
+}
+
+.scene__shade {
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgb(29 38 47 / 0.86), rgb(29 38 47 / 0.6) 34%, rgb(29 38 47 / 0) 62%),
+    linear-gradient(to top, rgb(29 38 47 / 0.9), rgb(29 38 47 / 0) 34%);
+}
+
+.scene__marks {
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene__marks > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+[data-mark] {
+  font-size: var(--ui);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+/* Names on the land keep a little of the night round them, as names on a map keep the paper. */
+.scene__marks > *,
+.tenere__marks > * {
+  text-shadow:
+    0 0 0.15rem rgb(20 25 27 / 0.9),
+    0 0 0.6rem rgb(20 25 27 / 0.85);
+}
+
+[data-mark="false"] > span {
+  background: linear-gradient(var(--accent-ink), var(--accent-ink)) 0 100% / 100% 2px no-repeat;
+  padding-bottom: 0.15rem;
+}
+
+[data-mark] small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: var(--small);
+  font-weight: 400;
+}
+
+/* A finger that sets out up or down the page still scrolls it. */
+[data-grip] {
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.scene__marks > [data-grip] {
+  width: 11rem;
+  height: 7rem;
+  margin: -3.5rem 0 0 -5.5rem;
+}
+
+[data-grip]:active {
+  cursor: grabbing;
+}
+
+.trial {
+  display: none;
+}
+
+[data-live="on"] :is(.scene__air, .scene__shade, .scene__marks) {
+  visibility: visible;
+}
+
+/* The drawing is for where nothing better comes. */
+.scene__stage[data-live="soon"] .chart {
+  visibility: hidden;
+}
+
+.scene__stage[data-live="on"] {
+  background: var(--bg);
+
+  .chart,
+  .scene__note {
+    display: none;
+  }
+
+  .trial {
+    display: grid;
+  }
+}
+
+/* What the aircraft is up against: a row of plain switches along the foot. */
+.trial {
+  position: absolute;
+  inset: auto var(--m) 0;
+  grid-template-columns: 14rem 14.5rem minmax(8rem, 13rem) minmax(0, 1fr);
+  gap: 1rem clamp(1.5rem, 3.6vw, 4.5rem);
+  align-items: start;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-2);
+}
+
+.trial__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trial__group > .label {
+  float: left;
+  width: 100%;
+  padding: 0;
+  color: var(--fg-2);
+}
+
+.trial__choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  cursor: pointer;
+  color: var(--fg-2);
+}
+
+.trial__choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.trial__choice span {
+  padding-bottom: 0.2rem;
+  background: linear-gradient(var(--accent-ink), var(--accent-ink)) 0 100% / 0 2px no-repeat;
+  transition:
+    background-size 0.6s var(--ease),
+    color 0.3s;
+}
+
+.trial__choice:hover span {
+  color: var(--fg);
+}
+
+.trial__choice input:checked + span {
+  color: var(--fg);
+  background-size: 100% 2px;
+}
+
+.trial__choice input:focus-visible + span {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 4px;
+}
+
+.trial__group--slide {
+  transition: opacity 0.6s var(--ease);
+}
+
+.trial__group--slide[data-off] {
+  opacity: 0.38;
+}
+
+.trial__outcome {
+  justify-self: end;
+  text-align: right;
+  font-weight: 500;
+}
+
+.trial__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 1.5rem;
+}
+
+.trial__foot small {
+  font-size: var(--small);
+  font-weight: 400;
+  color: var(--fg-2);
+}
+
+@media (max-width: 1160px) {
+  .trial {
+    grid-template-columns: 14rem 14.5rem minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .trial__outcome {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1.5rem;
+    justify-self: stretch;
+    text-align: left;
+  }
+
+  .trial__foot {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 900px) {
+  .trial {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .trial__group--slide {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .trial__group--slide > .label {
+    float: none;
+    width: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .trial {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    padding-top: 0.75rem;
+  }
+
+  .trial__group {
+    display: grid;
+    grid-template-columns: 7.25rem repeat(3, auto);
+    justify-content: start;
+    align-items: center;
+    gap: 0 1.1rem;
+    white-space: nowrap;
+  }
+
+  .trial__group--slide {
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .trial__group > .label {
+    float: none;
+    width: auto;
+  }
+
+  /* A legend does not take a place in a grid by itself. */
+  .trial__group > legend {
+    display: contents;
+  }
+
+  .trial__outcome {
+    flex-direction: column;
+    padding-bottom: 0.25rem;
+  }
+
+  .scene__shade {
+    background:
+      linear-gradient(to bottom, rgb(29 38 47 / 0.82), rgb(29 38 47 / 0.62) 28%, rgb(29 38 47 / 0) 46%),
+      linear-gradient(to top, rgb(29 38 47 / 0.92), rgb(29 38 47 / 0.7) 24%, rgb(29 38 47 / 0) 40%);
+  }
+
+  .trial__foot {
+    justify-content: space-between;
+    align-self: stretch;
+  }
+
+  .trial__foot small {
+    font-size: var(--small);
+  }
+}
+
+@media (pointer: coarse) {
+  .trial__choice,
+  input[type="range"] {
+    min-height: 2.75rem;
+  }
+}
+
+/* A hairline with a square to take hold of. */
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 2.5rem;
+  margin: 0;
+  background: none;
+  cursor: ew-resize;
+}
+
+input[type="range"]:disabled {
+  cursor: default;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--line-2);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 1px;
+  background: var(--line-2);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: calc(-0.4375rem + 0.5px);
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
 }
 
 .statement__answer {
-  max-width: 21em;
-  margin-top: clamp(2.25rem, 4.6vw, 4.75rem);
+  padding-block: var(--section);
+}
+
+/* The last of the dusk goes. */
+.statement {
+  position: relative;
+}
+
+.statement::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(70svh, 40rem);
+  background: linear-gradient(to top, var(--night), rgb(20 25 27 / 0));
+  pointer-events: none;
+}
+
+.statement__answer .fill {
+  max-width: 13.5em;
   text-wrap: pretty;
 }
 
+/* A sentence that inks itself in. ScrollFill moves --p from 0 to 1. */
 .fill {
   --p: 1;
 }
 
-html[data-js] .fill {
-  --p: 0;
-}
-
 .fill > span {
-  opacity: clamp(0.2, calc((var(--p) * (var(--n) + 5) - var(--i)) / 5), 1);
-}
-
-@media (max-width: 900px) {
-  .statement__label,
-  .statement__body {
-    grid-column: 1 / -1;
-  }
-
-  .statement__label {
-    padding-top: 0;
-  }
+  opacity: clamp(0.24, calc((var(--p) * (var(--n) + 5) - var(--i)) / 5), 1);
 }
 
 /* --------------------------------------------------------------------------
@@ -212,31 +1248,21 @@ html[data-js] .fill {
    -------------------------------------------------------------------------- */
 
 .questions__list {
-  margin: clamp(3rem, 6vw, 6.5rem) 0 0;
-  padding: 0;
-  list-style: none;
   border-top: 1px solid var(--line-2);
 }
 
 .questions__row {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
   row-gap: 0.9rem;
   align-items: baseline;
-  padding: clamp(1.4rem, 2.5vw, 2.4rem) 0 clamp(1.7rem, 3vw, 2.9rem);
+  padding-block: clamp(1.4rem, 2.5vw, 2.4rem) clamp(1.7rem, 3vw, 2.9rem);
   border-bottom: 1px solid var(--line-2);
 }
 
-.questions__n {
-  grid-column: 1 / span 1;
-}
-
 .questions__q {
-  grid-column: 2 / span 5;
+  grid-column: 1 / span 5;
 }
 
-.questions__row:has(.state--next) .questions__q {
+.questions__row[data-state="next"] .questions__q {
   color: var(--fg-3);
 }
 
@@ -250,43 +1276,376 @@ html[data-js] .fill {
   justify-self: end;
 }
 
-@media (max-width: 900px) {
-  .questions__n {
-    grid-column: 1 / span 2;
+@media (max-width: 1100px) {
+  .questions__q {
+    grid-column: 1 / span 8;
+  }
+
+  .questions__a {
+    grid-column: 1 / span 8;
+    grid-row: 2;
   }
 
   .questions__state {
-    grid-column: 3 / -1;
+    grid-column: 9 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .questions__state {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   .questions__q,
   .questions__a {
     grid-column: 1 / -1;
-  }
-
-  .questions__q {
-    order: 2;
-  }
-
-  .questions__a {
-    order: 3;
+    grid-row: auto;
   }
 }
 
 /* --------------------------------------------------------------------------
-   SkyAnchor: the object on the sheet
+   SkyAnchor, close: the lens rises at the foot of a dark metal face, with the
+   words set straight on the metal and the figures under it
+   -------------------------------------------------------------------------- */
+
+.close {
+  position: relative;
+  min-height: clamp(36rem, min(60vw, 100svh), 64rem);
+  overflow: clip;
+}
+
+/* A little of the night sky behind the black module, or its edges would be lost. */
+.close[data-live="on"] {
+  background-image: radial-gradient(44% 50% at 74% 48%, rgb(74 98 132 / 0.72), rgb(46 62 84 / 0.38) 52%, rgb(20 25 27 / 0));
+  background-repeat: no-repeat;
+}
+
+/* Taller than the band by as much as it drifts. */
+.close__picture {
+  position: absolute;
+  inset: -4.5% 0;
+}
+
+.close__picture .drift__content {
+  position: absolute;
+  inset: 0;
+}
+
+.close__picture img {
+  object-fit: cover;
+  object-position: 100% 100%;
+}
+
+.close__copy {
+  position: relative;
+  padding-block: var(--section);
+}
+
+.close__figures {
+  padding-block: clamp(2.5rem, 4.4vw, 4.75rem) clamp(2.75rem, 5vw, 5.5rem);
+}
+
+/* Drawn live: the module itself, hung in the dark. */
+.anchor__air,
+.anchor__handle {
+  position: absolute;
+  visibility: hidden;
+}
+
+/* Clear of its note at the foot. */
+.anchor__air {
+  inset: 0 0 3rem 48%;
+}
+
+.anchor__handle {
+  inset: 12% 3% 14% 50%;
+  /* Over the words' own block, which is as wide as the page. */
+  z-index: 1;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.anchor__handle:active {
+  cursor: grabbing;
+}
+
+.anchor__note {
+  position: absolute;
+  z-index: 1;
+  right: var(--m);
+  bottom: clamp(1.25rem, 2.4vw, 2.25rem);
+}
+
+/* The sliders for the keyboard: there for assistive technology, shown when the keyboard gets to them. */
+.anchor__keys {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 14rem);
+  justify-content: end;
+  align-items: center;
+  gap: 0 1rem;
+  margin: 0;
+  font-size: var(--small);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.anchor__keys:focus-within {
+  opacity: 1;
+}
+
+[data-live="on"] > .anchor__air,
+[data-live="on"] > .anchor__handle {
+  visibility: visible;
+}
+
+.close[data-live="on"] .close__picture {
+  visibility: hidden;
+}
+
+/* A photograph that can be taken in the hand: the drawn module stands in exactly the same place, and is
+   shown only while it is being turned. */
+.hold {
+  position: relative;
+  margin-left: auto;
+}
+
+.hold > .anchor__air {
+  inset: -22%;
+}
+
+.tile > .anchor__air {
+  inset: 0;
+}
+
+.hold > .anchor__handle {
+  inset: 0;
+}
+
+:is(.hold, .tile) {
+  > .anchor__air {
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  [data-photo],
+  > .anchor__air {
+    transition: opacity 0.45s var(--ease);
+  }
+
+  &[data-held] {
+    [data-photo] {
+      opacity: 0;
+    }
+
+    > .anchor__air {
+      opacity: 1;
+    }
+
+    [data-photo],
+    > .anchor__air {
+      transition-duration: 0.14s;
+    }
+  }
+
+  /* Pressed, and on its way to the next page: the photograph is what glides there. */
+  &[data-gone] {
+    [data-photo],
+    > .anchor__air {
+      transition: none;
+    }
+  }
+}
+
+.hold__note {
+  margin-top: 1.25rem;
+}
+
+/* Where the words would meet the lens, they come first and it rises under them. */
+@media (max-width: 1100px) {
+  .close {
+    min-height: 0;
+  }
+
+  .close[data-live="on"] {
+    background: var(--bg) radial-gradient(closest-side, rgb(74 98 132 / 0.72), rgb(46 62 84 / 0.38) 52%, rgb(20 25 27 / 0)) 50% 100% / 100% min(116vw, 48rem) no-repeat;
+  }
+
+  .close__picture {
+    inset: auto 0 0;
+    height: min(112vw, 36rem);
+  }
+
+  .close__picture img {
+    object-position: 74% 100%;
+  }
+
+  .close__picture::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 45%;
+    background: linear-gradient(to bottom, var(--night), rgb(20 25 27 / 0));
+  }
+
+  .close__copy {
+    padding-bottom: min(68vw, 20rem);
+  }
+
+  .close[data-live="on"] .close__copy {
+    padding-bottom: min(114vw, 48rem);
+  }
+
+  .anchor__air {
+    inset: auto 0 0;
+    height: min(116vw, 48rem);
+  }
+
+  .anchor__handle {
+    inset: auto 0 5rem;
+    height: min(84vw, 38rem);
+  }
+
+  .anchor__note {
+    left: var(--m);
+    justify-content: space-between;
+  }
+
+  .anchor__note .live-note__hint {
+    text-align: left;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TENERE: the words in the night sky, the lake under them to try it out on,
+   and then the recording
+   -------------------------------------------------------------------------- */
+
+.tenere__stage {
+  position: relative;
+  display: grid;
+  min-height: max(100svh, 58rem);
+  overflow: clip;
+}
+
+/* With the words side by side, the lake begins higher up. */
+@media (min-width: 1024px) {
+  .tenere__stage {
+    min-height: max(100svh, 40rem);
+  }
+}
+
+.tenere__air {
+  position: absolute;
+  inset: 0;
+}
+
+.tenere__air img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+/* In a low window it loses as much of the water as of the sky. */
+@media (min-aspect-ratio: 8 / 5) {
+  .tenere__air img {
+    object-position: 50% 40%;
+  }
+}
+
+/* The sky is dark enough for the words, and the lake goes down into the page. */
+.tenere__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(20 25 27 / 0.82), rgb(20 25 27 / 0.5) 26%, rgb(20 25 27 / 0) 46%),
+    linear-gradient(to bottom, var(--night), rgb(20 25 27 / 0) 16%),
+    linear-gradient(to top, var(--night), rgb(20 25 27 / 0) 24%);
+}
+
+.tenere__sheet {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding-block: calc(var(--section) * 0.8) 0;
+  pointer-events: none;
+}
+
+.tenere__sheet :is(a, button) {
+  pointer-events: auto;
+}
+
+.tenere__sheet .tenere-head__grid {
+  margin-bottom: 0;
+}
+
+.tenere__note {
+  align-self: end;
+  padding-bottom: 1.5rem;
+}
+
+.tenere__film {
+  padding-block: 1rem var(--section);
+}
+
+.tenere__marks,
+.tenere__grip {
+  position: absolute;
+  visibility: hidden;
+}
+
+.tenere__marks {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tenere__marks > p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  opacity: 1;
+  color: var(--accent);
+  font-size: var(--ui);
+}
+
+.tenere__marks small {
+  display: inline;
+  margin-left: 0.35em;
+  color: var(--fg-2);
+}
+
+.tenere__grip {
+  top: 0;
+  left: 0;
+  margin: 0;
+  border-radius: 50%;
+}
+
+[data-live="on"] > :is(.tenere__marks, .tenere__grip) {
+  visibility: visible;
+}
+
+.tenere__stage[data-live="on"] .tenere__air {
+  cursor: crosshair;
+}
+
+/* --------------------------------------------------------------------------
+   A product's name, words and action. On its own page the module stands
+   beside them, an object on the sheet.
    -------------------------------------------------------------------------- */
 
 .product {
-  padding-block: var(--section) calc(var(--section) * 0.6);
   overflow: clip;
 }
 
 .product__grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
-  row-gap: clamp(3rem, 6vw, 6rem);
   align-items: center;
 }
 
@@ -320,22 +1679,21 @@ html[data-js] .fill {
   height: auto;
 }
 
-.product__figures {
+.figures {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 2.35fr 1fr 1fr 1.4fr;
   column-gap: var(--gap);
   row-gap: 2rem;
-  margin: 0;
 }
 
-.product__figures > div {
+.figures > div {
   padding-top: 1.1rem;
   border-top: 1px solid var(--line-2);
 }
 
-.product__figures dd {
-  margin: clamp(1rem, 1.8vw, 1.7rem) 0 0;
+.figures dd {
+  margin-top: clamp(1rem, 1.8vw, 1.7rem);
   font-size: clamp(2.1rem, 3.9vw, 4.25rem);
 }
 
@@ -344,105 +1702,29 @@ html[data-js] .fill {
   .product__object {
     grid-column: 1 / -1;
   }
+}
 
-  .product__figures {
+@media (max-width: 700px) {
+  .figures {
     grid-template-columns: 1fr 1fr;
   }
 
-  .product__figures > div:first-child {
+  .figures > div:is(:first-child, :last-child) {
     grid-column: 1 / -1;
   }
 }
 
 /* --------------------------------------------------------------------------
-   TENERE
+   The film
    -------------------------------------------------------------------------- */
 
-.tenere__state {
-  margin-top: 1.4rem;
+.film .media {
+  aspect-ratio: 1600 / 876;
 }
 
-.tenere__film {
-  margin-top: clamp(3rem, 6vw, 6.5rem);
-}
-
-.tenere__film .media {
-  aspect-ratio: 1600 / 877;
-}
-
-.tenere__features {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--gap);
-  row-gap: 2.5rem;
-  margin: clamp(3rem, 6vw, 6rem) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tenere__features li {
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--line-2);
-}
-
-.tenere__features h3 {
-  max-width: 19ch;
-  margin-top: clamp(1.25rem, 2.2vw, 2rem);
-}
-
-.tenere__features p {
-  margin-top: 0.7rem;
-}
-
-.tenere__modules {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
-  row-gap: 1rem;
-  margin-top: clamp(3rem, 5.5vw, 5.5rem);
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line-2);
-}
-
-.tenere__modules .label {
-  grid-column: 1 / span 3;
-  padding-top: 0.5rem;
-}
-
-.tenere__modules ul {
-  grid-column: 4 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-serif);
-  font-size: clamp(1.3rem, 2.1vw, 2.15rem);
-  line-height: 1.2;
-  letter-spacing: -0.024em;
-}
-
-.tenere__modules li:not(:last-child)::after {
-  content: "·";
-  margin-inline: 0.5em;
-  color: var(--accent);
-}
-
-@media (max-width: 900px) {
-  .tenere__features {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .tenere__modules .label,
-  .tenere__modules ul {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 520px) {
-  .tenere__features {
-    grid-template-columns: 1fr;
+@media screen and (max-width: 720px) {
+  .film .media {
+    aspect-ratio: 720 / 960;
   }
 }
 
@@ -451,9 +1733,6 @@ html[data-js] .fill {
    -------------------------------------------------------------------------- */
 
 .stack__grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
   row-gap: 3rem;
 }
 
@@ -463,55 +1742,47 @@ html[data-js] .fill {
 
 .stack__side {
   margin-bottom: 0.9rem;
-  color: var(--fg-3);
 }
 
 .stack__layer {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) auto;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   column-gap: var(--gap);
   align-items: center;
-  min-height: 3.9rem;
+  min-height: 4rem;
   margin-bottom: 4px;
   padding: 0.6rem 1.25rem;
-  font-size: clamp(0.975rem, 1.15vw, 1.0938rem);
+  font-size: var(--text);
   font-weight: 500;
-  letter-spacing: -0.014em;
 }
 
 .stack__layer[data-state="now"] {
   background: var(--night);
-  color: var(--cream);
+  color: var(--paper);
 }
 
 .stack__layer[data-state="yours"] {
-  background: var(--sand-2);
+  background: var(--mist-2);
 }
 
 .stack__product {
-  font-family: var(--font-serif);
-  font-size: 1.3em;
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.004em;
+  text-transform: uppercase;
+}
+
+.stack__detail {
+  font-size: var(--small);
   font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.stack__layer[data-state="yours"] .stack__product {
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  letter-spacing: -0.006em;
   color: var(--fg-2);
-}
-
-.stack__when {
-  justify-self: end;
-  opacity: 0.72;
 }
 
 .stack__seam {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin: 1.5rem 0 1.4rem;
+  margin-block: 1.5rem 1.4rem;
   color: var(--accent-ink);
 }
 
@@ -523,16 +1794,175 @@ html[data-js] .fill {
   background: var(--accent);
 }
 
+/* Karta's three layers come down one after the other and join at the seam. They arrive with a little speed
+   left, and what is yours gives by as much: both follow the same spring, which meets its mark at 45% of the
+   time and is furthest past it at 59%. */
+@keyframes dock {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, var(--from), 0);
+  }
+
+  22% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes give {
+  to {
+    transform: translate3d(0, 3px, 0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* They come down through the space under the headline, never across it. */
+.stack__layers {
+  --fall: 0.42;
+}
+
+@media (min-width: 1024px) {
+  .stack__layers {
+    --fall: 0.5;
+  }
+}
+
+@media (min-width: 1280px) {
+  .stack__layers {
+    --fall: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] .stack__layers:not([data-in]) {
+    ul,
+    .stack__side,
+    .stack__seam {
+      opacity: 0;
+    }
+
+    .stack__seam::before,
+    .stack__seam::after {
+      transform: scaleX(0);
+    }
+  }
+
+  html[data-js] .stack__layers[data-in] {
+    --time: 1.35s;
+
+    .stack__layer[data-state="now"] {
+      animation: dock var(--time) var(--ease) calc(0.25s + var(--late, 0s)) backwards;
+      animation-timing-function: var(--spring);
+      --from: calc(-5.5rem * var(--fall));
+    }
+
+    .stack__layer[data-state="now"]:nth-child(2) {
+      --from: calc(-7.25rem * var(--fall));
+      --late: 0.1s;
+    }
+
+    .stack__layer[data-state="now"]:nth-child(1) {
+      --from: calc(-9rem * var(--fall));
+      --late: 0.2s;
+    }
+
+    .stack__layer[data-state="yours"] {
+      animation:
+        appear 0.8s var(--ease) backwards,
+        give var(--time) linear 0.25s;
+      animation-timing-function: var(--ease), var(--given);
+    }
+
+    .stack__side {
+      animation: appear 0.9s var(--ease) backwards;
+    }
+
+    .stack__side:first-child {
+      animation-delay: 1.2s;
+    }
+
+    .stack__seam {
+      animation: appear 0.5s var(--ease) 0.8s backwards;
+    }
+
+    .stack__seam::before,
+    .stack__seam::after {
+      animation: draw 1.4s var(--ease) 0.85s backwards;
+    }
+  }
+}
+
+.stack__seam::before {
+  transform-origin: 100% 50%;
+}
+
+.stack__seam::after {
+  transform-origin: 0 50%;
+}
+
+/* Pointing at a note shows on the drawing what it is about, and pointing at Karta's layers lifts them off the
+   seam. What is yours never moves. */
+@media (hover: hover) {
+  .stack__layer {
+    transition:
+      translate 0.9s var(--spring),
+      opacity 0.5s var(--ease);
+  }
+
+  .stack__seam::before,
+  .stack__seam::after {
+    transition: scale 0.7s var(--ease);
+  }
+
+  .stack__grid:has(.stack__notes li:nth-child(1):hover) .stack__layer[data-state="now"],
+  .stack__grid:has(.stack__notes li:nth-child(2):hover) .stack__layer[data-state="yours"] {
+    opacity: 0.3;
+  }
+
+  .stack__grid:has(.stack__notes li:nth-child(3):hover) .stack__seam::before,
+  .stack__grid:has(.stack__notes li:nth-child(3):hover) .stack__seam::after {
+    scale: 1 4;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stack__layers ul:has([data-state="now"]):hover > li,
+  .stack__grid:has(.stack__notes li:is(:nth-child(1), :nth-child(3)):hover) .stack__layer[data-state="now"] {
+    translate: 0 -0.5rem;
+  }
+
+  .stack__layers ul:has([data-state="now"]):hover > li:nth-child(2),
+  .stack__grid:has(.stack__notes li:is(:nth-child(1), :nth-child(3)):hover) .stack__layer[data-state="now"]:nth-child(2) {
+    translate: 0 -0.75rem;
+  }
+
+  .stack__layers ul:has([data-state="now"]):hover > li:nth-child(1),
+  .stack__grid:has(.stack__notes li:is(:nth-child(1), :nth-child(3)):hover) .stack__layer[data-state="now"]:nth-child(1) {
+    translate: 0 -1rem;
+  }
+
+  .stack__layers ul:has([data-state="now"]):hover + .stack__seam::before,
+  .stack__layers ul:has([data-state="now"]):hover + .stack__seam::after {
+    scale: 0.35 1;
+  }
+}
+
 .stack__notes {
   grid-column: 9 / -1;
   align-self: start;
-  margin: 1.95rem 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 1.85rem;
 }
 
 .stack__notes li {
-  padding: 1.25rem 0 1.5rem;
+  padding-block: 1.25rem 1.5rem;
   border-top: 1px solid var(--line-2);
 }
 
@@ -550,23 +1980,88 @@ html[data-js] .fill {
     grid-column: 1 / -1;
   }
 
+  .stack__notes {
+    margin-top: 0;
+  }
+
   .stack__layer {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 0.15rem;
   }
 
-  .stack__product {
+  .stack__product,
+  .stack__detail {
     grid-column: 1;
     grid-row: 2;
   }
+}
 
-  .stack__product:empty {
-    display: none;
+/* --------------------------------------------------------------------------
+   First light: the night of the page goes up into a morning sky, the sky into
+   a photograph of the test site, and its ground into the paper
+   -------------------------------------------------------------------------- */
+
+.dawn {
+  --sky: 108svh;
+  --photo: max(68vw, 80svh);
+  position: relative;
+  height: calc(var(--sky) + var(--photo) * 0.72);
+  overflow: clip;
+  background: linear-gradient(
+      to bottom,
+      var(--night),
+      #17212c 12%,
+      #22344b 27%,
+      #42587a 42%,
+      #7b86a2 55%,
+      #b3abb9 67%,
+      #d5c8cd 79%,
+      #e6e2e5 92%,
+      #e7e5e8
+    )
+    0 0 / 100% var(--sky) no-repeat var(--paper);
+}
+
+/* As far as the sky is dark. */
+.dawn__night {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--sky) * 0.54);
+  background: none;
+}
+
+.dawn__picture {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--photo);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 74%, transparent 97%);
+  mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 74%, transparent 97%);
+}
+
+.dawn__picture .drift__content {
+  position: absolute;
+  inset: -4% 0;
+}
+
+.dawn__picture img {
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.dawn__copy {
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--sky) * 0.72) 0 auto;
+}
+
+@media (max-width: 700px) {
+  .dawn {
+    --sky: 100svh;
+    --photo: 118vw;
   }
 
-  .stack__when {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .dawn__picture img {
+    object-position: 8% 50%;
   }
 }
 
@@ -578,32 +2073,71 @@ html[data-js] .fill {
   position: relative;
   display: grid;
   align-items: end;
-  min-height: min(92svh, 58rem);
+  min-height: min(92svh, 58rem, 88vw);
   overflow: hidden;
 }
 
+/* Taller than the band by as much as it drifts. */
 .band__picture {
+  position: absolute;
+  inset: -6% 0;
+}
+
+.band__picture .drift__content {
+  position: absolute;
+  inset: 0;
+}
+
+.band__picture img {
   object-fit: cover;
-  object-position: 50% 68%;
+}
+
+.band--camp .band__picture img {
+  object-position: 50% 74%;
 }
 
 .band__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(11 15 46 / 0.82), rgb(11 15 46 / 0.1) 50%, rgb(11 15 46 / 0.3)), linear-gradient(to left, rgb(11 15 46 / 0.5), rgb(11 15 46 / 0) 55%);
+  background:
+    linear-gradient(to top, rgb(20 25 27 / 0.86), rgb(20 25 27 / 0) 50%),
+    linear-gradient(to top left, rgb(20 25 27 / 0.6), rgb(20 25 27 / 0) 48%);
 }
 
 .band__copy {
-  position: relative;
+  z-index: 1;
   display: grid;
   justify-items: end;
-  text-align: right;
-  gap: clamp(1rem, 1.8vw, 1.6rem);
+  gap: clamp(0.9rem, 1.6vw, 1.4rem);
   padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  text-align: right;
 }
 
-.band__copy .label {
-  color: var(--accent);
+@media (max-width: 700px) {
+  .band {
+    display: block;
+    min-height: 0;
+  }
+
+  .band__picture {
+    position: relative;
+    inset: auto;
+    height: 104vw;
+  }
+
+    .band--camp .band__picture img {
+    object-position: 26% 50%;
+  }
+
+  .band__shade {
+    display: none;
+  }
+
+  .band__copy {
+    justify-items: start;
+    padding-block: 1.75rem 2.75rem;
+    text-align: left;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -611,9 +2145,6 @@ html[data-js] .fill {
    -------------------------------------------------------------------------- */
 
 .company__name {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
   row-gap: 1.5rem;
   align-items: end;
 }
@@ -625,6 +2156,36 @@ html[data-js] .fill {
   margin-block: -0.16em -0.2em;
 }
 
+/* The name: plain type, and over it a canvas for the light it is written in. The canvas is placed by the numbers in lib/world/name.ts. */
+.name {
+  position: relative;
+  justify-self: start;
+
+  p {
+    transition: opacity 0.2s linear;
+  }
+
+  canvas {
+    position: absolute;
+    left: -0.2em;
+    top: -0.285em;
+    width: 2em;
+    height: 1.4em;
+    pointer-events: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-js] .name {
+    cursor: pointer;
+  }
+
+  [data-js] .name:not([data-written]) p {
+    opacity: 0;
+    transition: none;
+  }
+}
+
 .company__meaning {
   grid-column: 7 / -1;
   padding-bottom: clamp(0.5rem, 2.6vw, 3rem);
@@ -634,8 +2195,12 @@ html[data-js] .fill {
   margin-top: clamp(1.25rem, 2.4vw, 2.25rem);
 }
 
+.company__meaning h2 > .words {
+  display: block;
+}
+
 .company__second {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .company .rule {
@@ -643,40 +2208,30 @@ html[data-js] .fill {
 }
 
 .company__body {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
   row-gap: 2.75rem;
   padding-top: clamp(2rem, 3.6vw, 3.5rem);
 }
 
 .company__statement {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 5;
   max-width: 16em;
 }
 
 .company__pillars {
   grid-column: 7 / -1;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .company__pillars li {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: 7rem minmax(0, 1fr);
   column-gap: var(--gap);
-  padding: 1.2rem 0 1.4rem;
+  padding-block: 1.2rem 1.4rem;
   border-top: 1px solid var(--line);
 }
 
 .company__pillars li:first-child {
-  padding-top: 0.5rem;
+  padding-top: 0;
   border-top: 0;
-}
-
-.company__pillars h3 {
-  padding-top: 0.3rem;
 }
 
 .company__actions {
@@ -693,5 +2248,184 @@ html[data-js] .fill {
   .company__pillars,
   .company__actions {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .company__pillars li {
+    grid-template-columns: 1fr;
+    row-gap: 0.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Closing invitation
+   -------------------------------------------------------------------------- */
+
+.cta {
+  --over: clamp(1.25rem, 2.2vw, 2.25rem);
+  --under: clamp(2.25rem, 4.5vw, 4rem);
+
+  position: relative;
+  padding-bottom: calc(var(--section) * 0.8);
+  overflow: clip;
+}
+
+/*
+ * The sky, and a low sun. The land under it goes into the night the words are set on.
+ * It gives up some of its height where a window could not otherwise hold the headline and the action too.
+ */
+.cta__picture {
+  position: relative;
+  height: min(clamp(19rem, 35.25vw, 44rem), max(16rem, 91svh - 3rem - 2 * var(--hero) - var(--over) - var(--under)));
+}
+
+/* It comes out of the paper above it. */
+.cta__picture {
+  background: var(--paper);
+}
+
+.cta__haze {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 30%;
+  background: none;
+}
+
+.cta__picture img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 18%, #000 42%);
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 18%, #000 42%);
+  object-fit: cover;
+  object-position: 0 100%;
+}
+
+.cta__picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--night), rgb(20 25 27 / 0.72) 9%, rgb(20 25 27 / 0) 26%);
+}
+
+.cta__title {
+  margin-top: var(--over);
+}
+
+/* In front of the picture and the headline, as far down as the word it lands on. */
+.cta__air {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 44rem);
+  pointer-events: none;
+}
+
+.cta__live[data-near] {
+  cursor: pointer;
+}
+
+/* Where no live aircraft is coming, a drawn one stands on the last word already. Both are placed by the size of the letters. */
+.cta__title .words__line:last-child > span:last-child {
+  position: relative;
+}
+
+.cta__title .words__line:last-child > span:last-child::before {
+  content: "";
+  position: absolute;
+  left: 1.325em;
+  bottom: 0.810em;
+  width: 6.005em;
+  aspect-ratio: 800 / 246;
+  background: url("/imagery/drawn/landed.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-js] .cta__live:not([data-live="off"]) .words__line:last-child > span:last-child::before {
+    display: none;
+  }
+}
+
+.cta__note {
+  margin-left: auto;
+}
+
+.cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2.25rem;
+  margin-top: var(--under);
+}
+
+.cta__ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+  margin-top: clamp(3.5rem, 6vw, 6.5rem);
+}
+
+.cta__ways li {
+  border-top: 1px solid var(--line-2);
+}
+
+.cta__ways a {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 1.35rem 2.75rem 1.5rem 0;
+}
+
+.cta__ways h3 {
+  transition: color 0.4s var(--ease);
+}
+
+.cta__ways a:hover h3 {
+  color: var(--accent-ink);
+}
+
+.cta__ways p {
+  margin-top: 0.45rem;
+}
+
+.cta__ways .arrow {
+  position: absolute;
+  right: 0.25rem;
+  top: 1.6rem;
+}
+
+/* Where the last word has a line of its own, there is room over it for the aircraft to stand. */
+@media (max-width: 34rem) {
+  .cta__title .words__line:last-child > span:last-child {
+    display: block;
+    margin-top: 1.85em;
+  }
+
+  .cta__title .words__line:last-child > span:last-child::before {
+    left: -0.04em;
+    bottom: 0.673em;
+    width: 7.368em;
+    aspect-ratio: 736 / 287;
+    background-image: url("/imagery/drawn/landed-narrow.webp");
+  }
+}
+
+@media (max-width: 820px) {
+  .cta__note {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+
+    small {
+      flex-basis: 100%;
+    }
+  }
+
+  .cta__ways {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 3.5rem;
+  }
+
+  .cta__ways li:last-child {
+    border-bottom: 1px solid var(--line-2);
   }
 }

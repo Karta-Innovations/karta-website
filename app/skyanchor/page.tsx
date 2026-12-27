@@ -1,126 +1,149 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { Carried } from "@/components/motion/Carried";
 import { Drift } from "@/components/motion/Drift";
 import { Words } from "@/components/motion/Words";
+import { Arrow } from "@/components/primitives/Arrow";
+import { Figures } from "@/components/primitives/Figures";
+import { PrintButton } from "@/components/primitives/PrintButton";
+import { Unbroken } from "@/components/primitives/Unbroken";
+import { Invitation } from "@/components/sections/Invitation";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Live } from "@/components/world/Live";
+import { ModuleHandle } from "@/components/world/ModuleHandle";
+import { delay } from "@/lib/delay";
+import { pageMetadata } from "@/lib/metadata";
+import { trailSchema } from "@/lib/schema";
 import {
   SKYANCHOR,
   SKYANCHOR_CALLOUTS,
   SKYANCHOR_FIGURES,
+  SKYANCHOR_FIT,
+  SKYANCHOR_PICTURE,
   SKYANCHOR_PROPERTIES,
   SKYANCHOR_SPECS,
 } from "@/lib/skyanchor";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "SkyAnchor",
   description:
-    "SkyAnchor is Karta's visual navigation module: take-off, flight and landing without GPS, inside jammed and spoofed airspace. Specifications and integration.",
-};
+    "SkyAnchor is Karta’s visual navigation module: take-off, flight and landing without GPS, inside jammed and spoofed airspace. Specifications and integration.",
+  path: "/skyanchor",
+});
 
 export default function SkyAnchorPage() {
   return (
     <>
-      <header className="product product--page" data-tone="sand">
-        <div className="wrap product__grid">
+      <header className="product product--page" data-tone="mist">
+        <div className="wrap sheet product__grid">
           <div className="product__copy">
-            <p className="label" data-reveal>
-              {SKYANCHOR.kind} <span className="muted">· P/N {SKYANCHOR.partNumber}</span>
+            <Words now as="h1" className="t-hero product__title" text={SKYANCHOR.name} delay={80} />
+            <p className="t-3 product__sub" data-reveal data-now style={delay(180)}>
+              {SKYANCHOR.kind}
             </p>
-            <Words as="h1" className="t-hero product__title" text="SkyAnchor" delay={80} />
-            <p className="t-3 product__sub" data-reveal style={{ "--d": "180ms" } as React.CSSProperties}>
-              {SKYANCHOR.headline}
+            <p className="lede product__lede" data-reveal data-now style={delay(240)}>
+              <Unbroken>{SKYANCHOR.lede}</Unbroken>
             </p>
-            <p className="lede product__lede" data-reveal style={{ "--d": "240ms" } as React.CSSProperties}>
-              {SKYANCHOR.lede}
-            </p>
-            <div className="product__actions" data-reveal style={{ "--d": "320ms" } as React.CSSProperties}>
-              <Link href="/engage" className="btn">
+            <div className="product__actions" data-reveal data-now style={delay(300)}>
+              <Link href="/engage?about=evaluation" className="btn">
                 <span>Talk to engineering</span>
-                <ArrowRight size={16} weight="bold" aria-hidden />
+                <Arrow />
               </Link>
-              <span className="state state--now">In production</span>
+              <span className="state state--now">{SKYANCHOR.status}</span>
             </div>
           </div>
 
-          <Drift className="product__object" from={6} to={-6}>
-            <Image
-              src="/imagery/skyanchor-module.png"
-              alt="The SkyAnchor module: a sealed black enclosure with a downward camera at one corner and four mounting lugs."
-              width={1685}
-              height={1500}
-              sizes="(max-width: 900px) 92vw, 52vw"
-              priority
-            />
+          <Drift className="product__object" from={0} to={6} leaving>
+            <Live scene="anchor" className="hold">
+              <Carried name="skyanchor-module">
+                <Image {...SKYANCHOR_PICTURE} alt={SKYANCHOR_PICTURE.alt} preload data-photo />
+              </Carried>
+              <p className="live-note hold__note">
+                <span aria-hidden>Drag to turn it.</span>
+                <small>Drawn from this photograph as it turns</small>
+              </p>
+              <div className="anchor__air" data-layer="behind" aria-hidden />
+              <ModuleHandle turn={0} tip={0} />
+            </Live>
           </Drift>
 
-          <dl className="product__figures">
-            {SKYANCHOR_FIGURES.map((figure, index) => (
-              <div key={figure.label} data-reveal style={{ "--d": `${index * 80}ms` } as React.CSSProperties}>
-                <dt className="label label--soft">{figure.label}</dt>
-                <dd className="fig">
-                  {figure.value.split(" × ").map((part, i) => (
-                    <span key={i}>
-                      {i > 0 ? <span className="fig__x" aria-label="by">x</span> : null}
-                      {part}
-                    </span>
-                  ))}
-                  <span className="fig__unit">{figure.unit}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Figures figures={SKYANCHOR_FIGURES} />
         </div>
       </header>
 
-      <section className="props section" data-tone="indigo" aria-label="What it means on the aircraft">
+      <section className="props section" data-tone="slate" aria-labelledby="props-title">
         <div className="wrap">
-          <p className="label" data-reveal>
+          <h2 id="props-title" className="t-1" data-reveal>
             What it means on the aircraft
-          </p>
-          <ol className="props__list">
+          </h2>
+          <ul className="props__list">
             {SKYANCHOR_PROPERTIES.map((property, index) => (
-              <li key={property.label} data-reveal style={{ "--d": `${index * 110}ms` } as React.CSSProperties}>
-                <span className="label label--soft">{property.label}</span>
-                <h2 className="t-1">{property.title}</h2>
+              <li key={property.title} className="sheet" data-reveal style={delay(index * 110)}>
+                <h3 className="t-2">{property.title}</h3>
                 <p className="lede">{property.body}</p>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
 
-      <section id="specifications" className="specs section" data-tone="cream" aria-labelledby="specs-title">
+      <section className="fit" data-tone="night" aria-labelledby="fit-title">
+        <Image
+          src={SKYANCHOR_FIT.picture.src}
+          alt={SKYANCHOR_FIT.picture.alt}
+          width={SKYANCHOR_FIT.picture.width}
+          height={SKYANCHOR_FIT.picture.height}
+          sizes="(max-width: 900px) 100vw, 60vw"
+          className="fit__picture"
+          data-reveal="fade"
+        />
+        <div className="fit__copy">
+          <Words as="h2" id="fit-title" className="t-1" text={[...SKYANCHOR_FIT.title]} />
+          <p className="lede" data-reveal style={delay(160)}>
+            <Unbroken>{SKYANCHOR_FIT.body}</Unbroken>
+          </p>
+          <Link href="/#stack" className="link" data-reveal style={delay(240)}>
+            See the whole stack
+          </Link>
+          <p className="fit__note" data-reveal style={delay(320)}>
+            {SKYANCHOR_FIT.picture.caption}
+          </p>
+        </div>
+      </section>
+
+      <section id="specifications" className="specs section" data-tone="paper" aria-labelledby="specs-title">
         <div className="wrap">
           <div className="head">
-            <p className="label head__label" data-reveal>
-              The module
-            </p>
-            <Words as="h2" id="specs-title" className="t-1 head__title" text={["One sealed module.", "Sensor and compute."]} />
+            <Words as="h2" id="specs-title" className="t-1" text={["One sealed module.", "Sensor and compute."]} />
           </div>
 
-          <div className="specs__grid">
+          <div className="sheet specs__grid">
             <figure className="specs__figure" data-reveal="fade">
               <div className="specs__object">
                 <Image
-                  src="/imagery/skyanchor-module.png"
+                  {...SKYANCHOR_PICTURE}
                   alt="The SkyAnchor module, with four numbered features."
-                  width={1685}
-                  height={1500}
                   sizes="(max-width: 900px) 92vw, 44vw"
                 />
-                {SKYANCHOR_CALLOUTS.map((callout) => (
-                  <span key={callout.n} className="specs__pin tabular" style={{ left: `${callout.x}%`, top: `${callout.y}%` }} aria-hidden>
-                    {callout.n}
+                {SKYANCHOR_CALLOUTS.map((callout, index) => (
+                  <span
+                    key={callout.label}
+                    className="specs__pin tabular"
+                    data-n={index + 1}
+                    style={{ left: `${callout.x}%`, top: `${callout.y}%` }}
+                    aria-hidden
+                  >
+                    {index + 1}
                   </span>
                 ))}
               </div>
               <figcaption>
-                <ol>
-                  {SKYANCHOR_CALLOUTS.map((callout) => (
-                    <li key={callout.n}>
-                      <span className="specs__pin specs__pin--inline tabular" aria-hidden>
-                        {callout.n}
+                <ol className="specs__key">
+                  {SKYANCHOR_CALLOUTS.map((callout, index) => (
+                    <li key={callout.label} data-n={index + 1}>
+                      <span className="specs__pin specs__pin--key tabular" aria-hidden>
+                        {index + 1}
                       </span>
                       {callout.label}
                     </li>
@@ -131,9 +154,9 @@ export default function SkyAnchorPage() {
 
             <div className="specs__sheet">
               {SKYANCHOR_SPECS.map((group, index) => (
-                <section key={group.title} data-reveal style={{ "--d": `${index * 80}ms` } as React.CSSProperties}>
-                  <h3 className="label">{group.title}</h3>
-                  <dl>
+                <section key={group.title} data-reveal style={delay(index * 80)}>
+                  <h3 className="t-4">{group.title}</h3>
+                  <dl className="spec-list">
                     {group.rows.map((row) => (
                       <div key={row.k}>
                         <dt>{row.k}</dt>
@@ -143,10 +166,14 @@ export default function SkyAnchorPage() {
                   </dl>
                 </section>
               ))}
+              <PrintButton>Print or save the sheet</PrintButton>
             </div>
           </div>
         </div>
       </section>
+
+      <Invitation />
+      <JsonLd data={trailSchema([{ name: SKYANCHOR.name, path: "/skyanchor" }])} />
     </>
   );
 }

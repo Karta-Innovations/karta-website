@@ -44,34 +44,38 @@ Karta sits above the customer's autopilot. They keep their platform. The seam is
 
 ## Page narrative
 
-The homepage is short: who Karta is and what it ships. Flights have a page of their own.
+The homepage says who Karta is, what it ships, and why it is needed. It is told as one night and one flight, from dusk to first light: Karta's own aircraft leaves with the first line and lands on the last (`DESIGN.md`). The words carry the story without it. Each product has a page of its own.
 
 **Home (`/`)**
 
-1. **Claim.** The line, set on the brand plate until Karta's own film takes its place.
-2. **What we build.** One sentence, then the two systems in production.
-3. **Frame.** The three questions, with what has flown and what has not.
-4. **SkyAnchor.** The object and four figures.
-5. **TENERE.** The ground control station, working.
-6. **Integration.** Karta sits above your autopilot.
-7. **Company.** कर्ता, and who is behind it.
-8. **Action.** Let’s fly it on your platform.
+1. **Claim.** The line, over a drawn dusk with Karta's own aircraft in it. A visitor can lead it, and say hello.
+2. **Why.** One scene and four sentences: an aircraft flies on GPS; GPS can be jammed; GPS can be spoofed; the aircraft still has to fly its mission. Then the visitor tries it: clear, jammed or spoofed, on GPS alone or with SkyAnchor. Then what Karta builds, in one sentence.
+3. **What we make.** Three tiles: SkyAnchor, TENERE, the company.
+4. **Frame.** The three questions, with what has been demonstrated and what is next.
+5. **SkyAnchor.** The module, to turn in the hand, then four figures.
+6. **TENERE.** Goals and a limit to set over a lake, as an illustration, then the ground control station itself, working.
+7. **Company.** कर्ता written in light, and who is behind it.
+8. **First light.** The test site at dawn: the team that writes the code flies it.
+9. **Integration.** Karta sits above your autopilot, and is seen to dock on it.
+10. **Action.** Let’s fly it on your platform, and three ways to begin. The aircraft lands on the last word.
 
-**SkyAnchor (`/skyanchor`)**: the product, what it means on the aircraft, and the specification.
+**SkyAnchor (`/skyanchor`)**: the product, what it means on the aircraft, how it fits one, and the specification, which prints as a sheet.
 
-Anchors on home: `#questions`, `#skyanchor`, `#tenere`, `#stack`, `#company`, `#contact`.
+**TENERE (`/tenere`)**: the recording, three details of the screen, what it does, and its modules.
 
-Other routes: `/field-notes`, `/field-notes/[slug]`, `/careers`, `/careers/[slug]`, `/engage`. `/stack`, `/mission`, `/vehicles`, `/evidence` and `/products` redirect.
+Anchors on home: `#why`, `#questions`, `#skyanchor`, `#tenere`, `#stack`, `#company`, `#contact`.
+
+Other routes: `/field-notes`, `/field-notes/[slug]`, `/careers`, `/careers/[slug]`, `/engage`. Old and guessed addresses redirect (`next.config.ts`).
 
 ## What the site does not show
 
 Decided by the founders on 23 November 2026.
 
-- **How SkyAnchor navigates.** It is proprietary. The site says what SkyAnchor does (navigation without GPS, by sight) and what it has flown, never how: no description of the method, no footage of what it sees, no diagram of its pipeline, and no specification row that gives the method away. The charts show where the aircraft went, not how that was worked out, and the flight data shipped with the site carries no record of it.
+- **How SkyAnchor navigates.** It is proprietary. The site says what SkyAnchor does (navigation without GPS, by sight) and what it has flown, never how: no description of the method, no footage of what it sees, no diagram of its pipeline, and no specification row that gives the method away. The scene under "Why Karta" is about GPS: it shows what jamming and spoofing do, is labelled an illustration, and uses no flight data. A visitor can switch SkyAnchor on in it, and then sees that the aircraft stays on its route. Nothing in the picture or the words says how.
 - **The roadmap.** No levels, dates, phases or planned layers. The stack diagram lists only what flies today. The three questions keep their status ("Demonstrated", "Next phase") because the public introduction states it.
 - **Flights.** Taken off the site entirely on 24 November 2026. The page, replays, figures and data are archived at `/home/sarath/Videos/website/flights` with notes on putting them back.
 - **The brand page.** Removed for launch on 24 November 2026; the brand kit lives at `/home/sarath/Videos/website/branding`.
-- **Other people's aircraft.** The VTOL in the Pokhran footage belongs to a vendor, and its footage is not Karta's to use. None of it is on the site. The hero holds the brand plate until Karta supplies a film of its own.
+- **Other people's aircraft.** The VTOL in the Pokhran footage belongs to a vendor, and its footage is not Karta's to use. None of it is on the site. The aircraft that flies through the homepage is Cerana, Karta's own design, as in the December 2026 deck (the founders asked for it on 25 December 2026). It is shown, not catalogued: the caption by the closing scene names it, and no figures or claims go with it.
 - **The marketing films.** The brand film and the two flight-test films are not on the site: they show how SkyAnchor sees the ground.
 
 ## Credibility contract
@@ -80,12 +84,13 @@ Every public result follows this order:
 
 > What was flown → the number → what it was measured against → where it stops being true
 
-- Numbers come only from the field reports and replays. The source of truth for the site is `lib/evidence.ts`; each figure there carries its `basis`, and each flight its `boundary`.
+- Numbers come only from the field reports, the replays and the published specification. The record of what was measured is `lib/evidence.ts` in the flights archive (`/home/sarath/Videos/website/flights`); each figure there carries its `basis`, and each flight its `boundary`. Check a flight figure against it before it goes on the site.
 - GPS1 is the aircraft's own GNSS receiver. Define it on first use.
 - Where no independent truth existed, say so. The 0.4 m touchdown is SkyAnchor's own figure and is labelled that way.
 - Print the uncomfortable facts beside the good ones: the manual landing on the aided-start flight, the first-attack median that includes the climb.
 - The flight of 4 November is described as SkyAnchor navigating with its GPS input cut, checked against the aircraft's own GPS. Do not describe the autopilot as flying on SkyAnchor in that flight.
 - Specifications are the published ones (`lib/skyanchor.ts`), less the rows that describe the method.
+- A drawn scene is never evidence. One that could be taken for a record says beside itself that it is an illustration, shows no figures, and stands apart from the results. The lake says that the recording below it is TENERE itself.
 
 ## Voice
 
@@ -95,13 +100,15 @@ Write:
 
 - Start with what was flown, then say what it means.
 - One idea to a sentence. "GPS falls 450 metres in one second." "None of it happened."
-- On the homepage, say "its own GPS". On the flights page, where the reports are quoted, GPS1 is defined once and used.
+- Say "its own GPS". Where a report is quoted, define GPS1 once and use it.
 - Name things exactly: SkyAnchor, TENERE.
-- "Talk to engineering" is the action. "See the flights", "Replay every flight" and "Request a replay and report" are the secondary ones.
+- "Talk to engineering" is the action. "See SkyAnchor" and "See TENERE" are the secondary ones.
+- British spelling. When something goes wrong, say what happened and what to do next: "Your message was not sent. Please email us directly."
 
 Do not write:
 
-- AI-powered, next-generation, seamless, game-changing.
+- AI-powered, next-generation, seamless, game-changing, world-class.
+- “It is not X, it is Y”, one-line paragraphs for effect, or a closing sentence that only sounds wise.
 - Unjammable, spoof-proof, works anywhere, mission completes anyway.
 - A number without a flight, a date and a reference.
 - A plan written as if it had already flown.
@@ -117,12 +124,12 @@ These follow from what the public one-page introduction chose to say, and are ea
 - **Kiksuya is not presented.** The November introduction lists two systems in production.
 - **No seed-round material.** Nothing from the confidential deck's funding slides is used.
 - **The mark is flat, the fix is bronze.** The site sets the chevron and stem of the official outlines in one flat ink. The fix keeps the bronze of the logo files, redrawn as vector (the founders chose this over a red fix on 23 November 2026).
-- **Full replays stay on request.** The site replays each flight from a reduced copy of its log, in local metres with no coordinates. The offline replay and the one-page report are offered to evaluators by email.
+- **Replays stay on request.** The site shows no flight data. The offline replay and the one-page report are offered to evaluators by email.
 
 ## Calls to action
 
 1. Commercial: Talk to engineering.
-2. Evidence: See the flights; replay every flight; request a replay and report.
+2. Product: See SkyAnchor; See TENERE.
 3. Talent: Open roles in Hyderabad.
 
 One solid action in any view.
@@ -137,7 +144,10 @@ One solid action in any view.
 
 ## Accessibility and inclusion
 
-- Body text meets WCAG AA on both themes.
-- State is never carried by colour alone: every chip and readout has words.
-- The page is readable without motion, canvas or smooth scrolling.
+- Text meets WCAG AA on every ground, and over every picture.
+- State is never carried by colour alone: every state has words.
+- The site is readable without script, motion or smooth scrolling, and the form still sends.
+- Every live scene has a still picture in its place for those who ask for less motion or less data, and can be paused by those who do not.
+- What can be done in a scene with a pointer can be done with a keyboard: buttons, switches and sliders with names that say what they do.
+- The scenes are described in words for anyone who cannot see them, and their sentences are ordinary text.
 - Reduced motion, keyboard navigation and visible focus are first-class states.
