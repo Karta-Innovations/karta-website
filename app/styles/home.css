@@ -2003,7 +2003,7 @@ input[type="range"]::-moz-range-thumb {
 
 .dawn {
   --sky: 108svh;
-  --photo: max(68vw, 80svh);
+  --photo: max(60vw, 84svh);
   position: relative;
   height: calc(var(--sky) + var(--photo) * 0.72);
   overflow: clip;
@@ -2012,14 +2012,17 @@ input[type="range"]::-moz-range-thumb {
       var(--night),
       #17212c 12%,
       #22344b 27%,
-      #42587a 42%,
-      #7b86a2 55%,
-      #b3abb9 67%,
-      #d5c8cd 79%,
-      #e6e2e5 92%,
-      #e7e5e8
+      #435280 42%,
+      #7a7cab 55%,
+      #a89cc9 67%,
+      #c3b0dc 79%,
+      #cdbae4 92%,
+      #cdbae4
     )
-    0 0 / 100% var(--sky) no-repeat var(--paper);
+    0 0 / 100% var(--sky) no-repeat,
+    /* Its last colour goes on behind the photograph until that is solid. */
+    linear-gradient(#cdbae4, #cdbae4) 0 0 / 100% calc(var(--sky) + var(--photo) * 0.2) no-repeat,
+    var(--paper);
 }
 
 /* As far as the sky is dark. */
@@ -2045,7 +2048,7 @@ input[type="range"]::-moz-range-thumb {
 
 .dawn__picture img {
   object-fit: cover;
-  object-position: 50% 60%;
+  object-position: 82% 60%;
 }
 
 .dawn__copy {
@@ -2061,7 +2064,7 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .dawn__picture img {
-    object-position: 8% 50%;
+    object-position: 90% 50%;
   }
 }
 

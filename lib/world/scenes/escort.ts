@@ -78,10 +78,12 @@ const WIDE: Stop[] = [
   ...resting({ on: ".company__body", down: 0.62, x: 0.428, wide: 0.075, light: "night", aspect: -40, rise: -14 }, 0.72, 0.4),
   // Out of the night it comes round in front of the visitor, larger, and goes on ahead into the morning.
   { on: ".dawn", down: 0.2, at: 0.52, x: 0.6, wide: 0.26, light: "dawn", aspect: -24, rise: -8 },
-  { on: ".dawn", down: 0.44, at: 0.36, x: 0.885, wide: 0.13, light: "paper", aspect: -44, rise: -2 },
+  { on: ".dawn", down: 0.405, at: 0.36, x: 0.885, wide: 0.13, light: "paper", aspect: -44, rise: -2 },
   { on: ".dawn", down: 0.66, at: 0.34, x: 0.72, wide: 0.07, light: "paper", aspect: -58, rise: 8 },
   // Beside the shorter line of the headline, and down between the drawing and its notes.
-  ...resting({ on: "#stack-title", down: 0.98, x: 0.68, wide: 0.066, light: "paper", aspect: -40, rise: -16 }, 0.72, 0.4),
+  ...resting({ on: "#stack-title", down: 0.98, x: 0.735, wide: 0.066, light: "paper", aspect: -40, rise: -16 }, 0.72, 0.52),
+  // Across above the notes, not through them.
+  { on: ".stack__grid", more: -22, at: 0.5, x: 0.618, wide: 0.062, light: "paper", aspect: -34, rise: -22 },
   ...resting({ on: ".stack__grid", down: 0.62, x: 0.618, wide: 0.062, light: "paper", aspect: -30, rise: -26 }, 0.66, 0.34),
 ];
 

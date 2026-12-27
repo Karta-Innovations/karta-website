@@ -60,9 +60,9 @@ OUT=/tmp/try node scripts/draw-stills.mjs lake   # one of opening, lake, landing
 | `skyanchor-marking.png` | The lettering on its face, cut from the picture above | The module where it is drawn live |
 | `skyanchor-close.jpg` | The lens and the lower face, enlarged from the picture above and graded to a grey sky | SkyAnchor on the homepage, where nothing can be drawn live |
 | `tenere/plan.jpg`, `volume.jpg`, `instruments.jpg`, `tile.jpg` | Details of the TENERE recording, cut by `scripts/encode-media.sh` | `/tenere`, TENERE's tile |
-| `field/site-dusk-violet.jpg` | Test site at dusk, violet sky. The vehicle's number plate is painted out | Not used at present |
+| `field/site-dusk-violet.jpg` | Test site at dusk, violet sky. The vehicle's number plate is painted out | First light, on the homepage |
 | `field/site-golden-hour-quad.jpg` | Golden hour, quadcopter in the air | Company tile, careers |
-| `field/site-dusk-aircraft-wide.jpg` | Karta's fixed-wing aircraft on its stand, under a pale sky | First light, on the homepage |
+| `field/site-dusk-aircraft-wide.jpg` | Karta's fixed-wing aircraft on its stand, under a pale sky | The sharing cards of the field notes |
 | `field/site-shelter-aircraft.jpg` | Karta's test aircraft on its stand under the shelter. The test equipment beside it is cropped out | Integration, `/skyanchor` |
 | `field/site-sunset.jpg` | Sunset over the site | The social card of `/engage` |
 | `field/site-sunset-sky.jpg` | The same, cut to the sky and trees, above the people and the car | The closing invitation |

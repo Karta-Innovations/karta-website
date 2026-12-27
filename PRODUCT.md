@@ -55,7 +55,7 @@ The homepage says who Karta is, what it ships, and why it is needed. It is told 
 5. **SkyAnchor.** The module, to turn in the hand, then four figures.
 6. **TENERE.** Goals and a limit to set over a lake, as an illustration, then the ground control station itself, working.
 7. **Company.** कर्ता written in light, and who is behind it.
-8. **First light.** The test site at dawn: the team that writes the code flies it.
+8. **First light.** The test site under a violet sky, with two people at work: the team that writes the code flies it.
 9. **Integration.** Karta sits above your autopilot, and is seen to dock on it.
 10. **Action.** Let’s fly it on your platform, and three ways to begin. The aircraft lands on the last word.
 

@@ -37,7 +37,7 @@ Cerana, Karta's own hybrid VTOL, flies down the homepage, from dusk on, and land
 | SkyAnchor | Night, a little of the sky behind it | The module hangs there | Turn it, and light it |
 | TENERE | Night, over a lake | Five aircraft share the goals out and go round the limit. Three on a phone | Set goals, and move the limit |
 | Company | Night | कर्ता is written in light | Write it again |
-| First light | Night, then blue, then a pale morning | Cerana comes round close, and goes on ahead over the test site | |
+| First light | Night, then blue, then violet over the test site, then paper | Cerana comes round close, and goes on ahead over the test site | |
 | Integration | Morning, on paper | Karta's layers come down and dock on the visitor's | Point at Karta's layers, and they lift off the seam. What is the visitor's never moves |
 | Closing | A low sun, in the photograph | It comes out of the sun and lands on the word PLATFORM | Reach for the button, and it runs up ready to go. Click it, or "Fly it again", and it goes round once more |
 | Between them | That of the section | The same Cerana, all the way down | |
@@ -46,7 +46,7 @@ Cerana, Karta's own hybrid VTOL, flies down the homepage, from dusk on, and land
 
 ### The light only goes one way
 
-The page is one night, and nothing in it goes back: dusk, the last light, night, first light, morning. A section never begins with a hard edge of another light. The foot of the opening is the ground of the next section; that ground darkens into night under the sentence; TENERE's lake comes out of the night and goes back into it; the night goes up into a morning sky (`FirstLight.tsx`), the sky becomes the photograph's, and its ground the paper; and the last photograph comes out of the paper. A new section takes the light of its place in the night.
+The page is one night, and nothing in it goes back: dusk, the last light, night, first light, morning. A section never begins with a hard edge of another light. The foot of the opening is the ground of the next section; that ground darkens into night under the sentence; TENERE's lake comes out of the night and goes back into it; the night goes up into a violet sky (`FirstLight.tsx`), the sky becomes the photograph's, and its field the paper; and the last photograph comes out of the paper. A new section takes the light of its place in the night.
 
 ### Between the scenes
 
